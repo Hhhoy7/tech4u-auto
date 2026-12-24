@@ -26,9 +26,9 @@
 ## أدوات الإنتاج (`src/episode/`)
 - `python3 src/episode/build.py content/episodes/01-ai-tools.md --narration` يكتب نص كل قسم في `output/01-ai-tools/voice/section-NN.txt`.
 - لكل قسم ملفان بالاسم نفسه: `section-NN.mp3`، و`section-NN.words.json` (قائمة `words` التي يرجعها `creative_get_flow_run_status` من ElevenLabs، مجاناً).
-- لقطات Flow والصور: `content/episodes/assets/01-ai-tools/007.mp4` (رقم المشهد). الموسيقى: `content/episodes/assets/music/*.mp3`. المجلد خارج git.
+- لقطات Flow والصور: `content/episodes/assets/01-ai-tools/007.mp4` (رقم المشهد). **لا موسيقى** (24-12-2026). أصوات خلفية غير موسيقية اختيارية: `content/episodes/assets/ambience/*.mp3`. المجلد خارج git.
 - البناء يعطي: الفيديو، `captions.srt`، `chapters.txt`، `thumbnail.jpg`، `qa.txt` (فحص تلقائي للسواد والثبات ومستوى الصوت).
-- فيه: توقيت العناصر والترجمة على الكلام، تقريب كاميرا، انتقال بين الأقسام، مؤثرات صوتية مولّدة محلياً، خفض الموسيقى أثناء الكلام.
+- فيه: توقيت العناصر والترجمة على الكلام، تقريب كاميرا، انتقال بين الأقسام، مؤثرات صوتية مولّدة محلياً، خفض صوت الخلفية أثناء الكلام.
 - الاختبار دون رصيد: `python3 tests/test_montage.py`.
 - يتطلب: `pip install -r requirements.txt` وNode مع playwright و`PIXABAY_API_KEY`.
 

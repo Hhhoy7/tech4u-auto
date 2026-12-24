@@ -21,7 +21,7 @@ voice = ROOT / "output" / "mini" / "voice"
 voice.mkdir(parents=True, exist_ok=True)
 assets = FIX / "assets"
 (assets / "mini").mkdir(parents=True, exist_ok=True)
-(assets / "music").mkdir(parents=True, exist_ok=True)
+(assets / "ambience").mkdir(parents=True, exist_ok=True)
 scenes = parse(FIX / "mini.md")
 assert [s["kind"] for s in scenes] == ["GFX", "STK", "STK", "GFX"] and scenes[0]["text"].startswith("هذا")
 for sec in (1, 2):
@@ -34,7 +34,7 @@ for sec in (1, 2):
         encoding="utf-8")
 ff("-f", "lavfi", "-i", "testsrc2=s=1280x720", "-frames:v", "1", str(assets / "mini" / "002.jpg"))
 ff("-f", "lavfi", "-i", "testsrc=s=1280x720:r=24:d=2", "-pix_fmt", "yuv420p", str(assets / "mini" / "003.mp4"))
-ff("-f", "lavfi", "-i", "sine=f=220:d=6", "-af", "volume=0.6", str(assets / "music" / "bed.mp3"))
+ff("-f", "lavfi", "-i", "sine=f=220:d=6", "-af", "volume=0.6", str(assets / "ambience" / "bed.mp3"))
 
 subprocess.run([sys.executable, str(ROOT / "src" / "episode" / "build.py"), str(FIX / "mini.md")], check=True)
 expected = sum(0.4 * len(s["text"].split()) for s in scenes)

@@ -64,7 +64,7 @@ def mix_filter(voices, sfx, music, gap, total):
     if music is not None:
         fade = max(0.0, total - 2.5)
         parts.append(f"[{music}:a]{fmt},atrim=0:{total:.3f},volume=0.22,afade=t=in:d=1,afade=t=out:st={fade:.2f}:d=2.5[bed]")
-        if voices:  # الموسيقى تنخفض تلقائياً أثناء الكلام
+        if voices:  # الخلفية تنخفض تلقائياً أثناء الكلام
             parts.append("[bed][key]sidechaincompress=threshold=0.02:ratio=8:attack=15:release=350[bed]")
         mix.append("[bed]")
     if not mix:

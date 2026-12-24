@@ -5,7 +5,7 @@
 
 اختياري بجانب ملف الحلقة:
   assets/<الحلقة>/007.mp4|jpg|png   لقطة Flow أو صورة مولّدة تحل محل رسم المشهد 7
-  assets/music/*.mp3                موسيقى خلفية (أول ملف)
+  assets/ambience/*.mp3             أصوات خلفية غير موسيقية (أول ملف). القناة بلا موسيقى.
 """
 import argparse, json, re, subprocess, sys
 from pathlib import Path
@@ -220,7 +220,7 @@ def main():
 
     total = sum(s["frames"] for s in scenes) / FPS
     audio.sfx_track(sound_events(scenes, spec), total, work / "sfx.wav")
-    music = next(iter(sorted((ep.parent / "assets" / "music").glob("*.mp3"))), None)
+    music = next(iter(sorted((ep.parent / "assets" / "ambience").glob("*.mp3"))), None)
 
     final = work / ("preview.mp4" if a.preview else f"{ep.stem}.mp4")
     cmd = ["ffmpeg", "-y", "-i", str(joined)]
