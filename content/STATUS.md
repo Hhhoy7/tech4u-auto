@@ -18,7 +18,8 @@
 2. الصور: موصل ElevenLabs الكامل (مربوط). لقطات الفيديو المولّدة: Google Flow يدوياً باشتراك Gemini Pro، ويرفعها صاحب القناة.
 3. اللقطات الجاهزة: Pixabay (لا اشتراك لقطات).
 4. المونتاج: أدواتنا في `src/episode/` (CapCut لا يُربط رسمياً).
-5. يوتيوب: لم يُناقش بعد.
+5. يوتيوب: واجهة YouTube Data API. المشروع `tech4u-youtube` منشور (In production) وله مفتاح OAuth، وصاحب القناة حصل على Refresh token (24-12-2026). القناة موثقة.
+   بقي: حفظ `YT_CLIENT_ID` و`YT_CLIENT_SECRET` و`YT_REFRESH_TOKEN` في متغيرات البيئة، ثم في جلسة جديدة `python3 scripts/check_youtube.py`.
 
 لا يُصنع فيديو قبل اكتمال الأدوات كلها وطلب صاحب القناة.
 
@@ -32,7 +33,7 @@
 - يتطلب: `pip install -r requirements.txt` وNode مع playwright و`PIXABAY_API_KEY`.
 
 ## التالي
-1. الأداة 5: يوتيوب (القناة، مشروع Google Cloud، تفويض الرفع) وتجربة الرفع.
+1. التحقق من مفاتيح يوتيوب (`scripts/check_youtube.py`)، وتجربة رفع خاص مع أول فيديو.
 2. بعد اكتمال الأدوات: الحلقة 01 (الصوت بموافقة على الرصيد).
 3. جدولة أسبوعية.
 
