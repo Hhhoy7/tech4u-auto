@@ -37,6 +37,10 @@ body.bg::before{content:"";position:absolute;inset:0;background-image:linear-gra
 .pill{font-size:40px;padding:18px 36px;border-radius:50px;background:#18233f;border:2px solid #ffffff20;white-space:nowrap}
 .pill.on{background:#22d3ee;color:#06121f;font-weight:700;border-color:#22d3ee}
 .mark{background:#22d3ee33;border-radius:8px;box-shadow:0 0 0 6px #22d3ee33}
+/* انتقال بين الأقسام */
+.wipe{position:absolute;top:-10%;bottom:-10%;left:0;width:130%;background:#22d3ee;transform:skewX(-12deg);z-index:9;animation:wipe .45s cubic-bezier(.7,0,.3,1) both}
+.wipe.w2{background:#0f3a63;animation-delay:.07s}
+@keyframes wipe{from{translate:0 0}to{translate:-125% 0}}
 /* شريط عنوان فوق اللقطات */
 .lower{position:absolute;top:90px;right:100px;background:#050a16d9;border-radius:22px;padding:22px 46px;display:flex;gap:24px;align-items:center;font-size:64px;font-weight:700}
 .lower i{width:10px;height:74px;background:#22d3ee;border-radius:6px}

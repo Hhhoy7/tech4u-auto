@@ -13,18 +13,28 @@
 ## اللقطات
 - Pexels أوقف إصدار المفاتيح. البديل Pixabay عبر متغير البيئة `PIXABAY_API_KEY` (يدعمه `src/visuals.py`).
 
-## أدوات الإنتاج (جاهزة، `src/episode/`)
-- `python3 src/episode/build.py content/episodes/01-ai-tools.md --preview` يبني معاينة صامتة.
-- `--narration` يكتب نص كل قسم في `output/01-ai-tools/voice/section-NN.txt`. يُولَّد لكل نص ملف `section-NN.mp3` بالاسم نفسه، ثم يُشغَّل الأمر دون خيارات.
-- الناتج في `output/01-ai-tools/`: الفيديو، `captions.srt`، `chapters.txt`، `thumbnail.jpg`.
-- تصميم المشاهد: `content/episodes/01-ai-tools.visuals.yaml`. مشاهد REC رسوم تحمل علامة «رسم توضيحي».
+## اختيار الأدوات (24-12-2026، مع صاحب القناة)
+1. الصوت: ElevenLabs.
+2. الصور: موصل ElevenLabs الكامل (مربوط). لقطات الفيديو المولّدة: Google Flow يدوياً باشتراك Gemini Pro، ويرفعها صاحب القناة.
+3. اللقطات الجاهزة: Pixabay (لا اشتراك لقطات).
+4. المونتاج: أدواتنا في `src/episode/` (CapCut لا يُربط رسمياً).
+5. يوتيوب: لم يُناقش بعد.
+
+لا يُصنع فيديو قبل اكتمال الأدوات كلها وطلب صاحب القناة.
+
+## أدوات الإنتاج (`src/episode/`)
+- `python3 src/episode/build.py content/episodes/01-ai-tools.md --narration` يكتب نص كل قسم في `output/01-ai-tools/voice/section-NN.txt`.
+- لكل قسم ملفان بالاسم نفسه: `section-NN.mp3`، و`section-NN.words.json` (قائمة `words` التي يرجعها `creative_get_flow_run_status` من ElevenLabs، مجاناً).
+- لقطات Flow والصور: `content/episodes/assets/01-ai-tools/007.mp4` (رقم المشهد). الموسيقى: `content/episodes/assets/music/*.mp3`. المجلد خارج git.
+- البناء يعطي: الفيديو، `captions.srt`، `chapters.txt`، `thumbnail.jpg`، `qa.txt` (فحص تلقائي للسواد والثبات ومستوى الصوت).
+- فيه: توقيت العناصر والترجمة على الكلام، تقريب كاميرا، انتقال بين الأقسام، مؤثرات صوتية مولّدة محلياً، خفض الموسيقى أثناء الكلام.
+- الاختبار دون رصيد: `python3 tests/test_montage.py`.
 - يتطلب: `pip install -r requirements.txt` وNode مع playwright و`PIXABAY_API_KEY`.
 
 ## التالي
-1. مراجعة صاحب القناة للمعاينة الصامتة.
-2. توليد التعليق بعد موافقته على الرصيد (نحو 2,300 للمحاولة الواحدة) وتركيب الفيديو.
-3. تحديث الفصول والمدة في ملف الحلقة من `chapters.txt`.
-4. بعد نجاح أول فيديو: بحث جدولة أسبوعية.
+1. الأداة 5: يوتيوب (القناة، مشروع Google Cloud، تفويض الرفع) وتجربة الرفع.
+2. بعد اكتمال الأدوات: الحلقة 01 (الصوت بموافقة على الرصيد).
+3. جدولة أسبوعية.
 
 ## معلّق
 - `daily.yml` على main يفشل بسبب قفل فوترة GitHub. إن فُتح القفل ووُجدت مفاتيح فسيرفع يومياً بصوت `config.yaml` القديم.

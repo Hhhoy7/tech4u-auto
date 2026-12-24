@@ -14,12 +14,12 @@ const L = {
   cards(v){ // items:[[عنوان, وصف]], cols, on, numbered
     const cols = v.cols || 4;
     return `<div style="display:flex;flex-wrap:wrap;gap:30px;justify-content:center">${v.items.map((it,i)=>
-      `<div class="card pop ${v.on===i?'on':(v.on!=null?'off':'')}" style="width:${Math.floor((1600-30*(cols-1))/cols)}px;animation-delay:${.15+i*(v.step||.18)}s">${v.numbered?`<span class="num" style="margin:0 auto 14px;display:flex">${i+1}</span>`:''}<b>${esc(it[0])}</b>${it[1]?`<span>${esc(it[1])}</span>`:''}</div>`).join('')}</div>`;
+      `<div class="item card pop ${v.on===i?'on':(v.on!=null?'off':'')}" style="width:${Math.floor((1600-30*(cols-1))/cols)}px;animation-delay:${.15+i*(v.step||.18)}s">${v.numbered?`<span class="num" style="margin:0 auto 14px;display:flex">${i+1}</span>`:''}<b>${esc(it[0])}</b>${it[1]?`<span>${esc(it[1])}</span>`:''}</div>`).join('')}</div>`;
   },
   flow(v){ // محطات على خط واحد، lit = رقم المحطة المضاءة (أو -1 للكل)
     return `<div style="position:relative;width:1600px"><div class="grow" style="position:absolute;top:60px;right:80px;left:80px;height:8px;background:#22d3ee66;border-radius:4px"></div><div style="display:flex;justify-content:space-between;position:relative">${v.items.map((it,i)=>{
       const on = v.lit===-1 || (Array.isArray(v.lit)?v.lit.includes(i):v.lit===i);
-      return `<div class="pop" style="width:${Math.min(250,1600/v.items.length-12)}px;text-align:center;animation-delay:${.2+i*.2}s"><div class="num" style="width:128px;height:128px;font-size:56px;${on?'box-shadow:0 0 60px #22d3ee':'background:#1c2948;color:#93a4c3'}">${i+1}</div><div style="font-size:34px;margin-top:24px;line-height:1.5;${on?'font-weight:700':'color:#93a4c3'}">${esc(it)}</div></div>`}).join('')}</div>${v.lock?`<div class="pop" ${d(1.7)}><div class="pill on" style="width:max-content;margin:60px auto 0">${esc(v.lock)}</div></div>`:''}</div>`;
+      return `<div class="item pop" style="width:${Math.min(250,1600/v.items.length-12)}px;text-align:center;animation-delay:${.2+i*.2}s"><div class="num" style="width:128px;height:128px;font-size:56px;${on?'box-shadow:0 0 60px #22d3ee':'background:#1c2948;color:#93a4c3'}">${i+1}</div><div style="font-size:34px;margin-top:24px;line-height:1.5;${on?'font-weight:700':'color:#93a4c3'}">${esc(it)}</div></div>`}).join('')}</div>${v.lock?`<div class="pop" ${d(1.7)}><div class="pill on" style="width:max-content;margin:60px auto 0">${esc(v.lock)}</div></div>`:''}</div>`;
   },
   intro(v){ // بطاقة افتتاح أداة
     return `<div style="text-align:center"><div class="num pop" style="width:220px;height:220px;font-size:120px" >${v.num}</div><div class="in" style="font-size:${v.name.length>12?120:160}px;font-weight:700;direction:ltr;margin-top:20px;animation-delay:.25s">${esc(v.name)}</div><div class="in dim" style="font-size:54px;animation-delay:.6s">${esc(v.role)}</div></div>`;
@@ -39,16 +39,16 @@ const L = {
     return side(v.a,'red',v.messy?[100,96,99,97,100,95,98]:[60,45],.1,v.an)+side(v.b,'green',[88,72,80,50],.6,v.bn);
   },
   upload(v){
-    return win(v.app, `<div style="border:4px dashed #22d3ee66;border-radius:30px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px">${v.files.map((f,i)=>`<div class="pill pop" style="animation-delay:${.4+i*.45}s">📄 ${esc(f)}</div>`).join('')}<div class="dim in" style="font-size:36px;animation-delay:1.8s">${esc(v.note||'')}</div></div>`);
+    return win(v.app, `<div style="border:4px dashed #22d3ee66;border-radius:30px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px">${v.files.map((f,i)=>`<div class="item pill pop" style="animation-delay:${.4+i*.45}s">📄 ${esc(f)}</div>`).join('')}<div class="dim in" style="font-size:36px;animation-delay:1.8s">${esc(v.note||'')}</div></div>`);
   },
   cite(v){
     return win(v.app, `<div style="display:flex;gap:40px;height:100%"><div class="reply" style="width:48%;align-self:stretch">${[0,1,2].map(i=>`<div class="row"><div class="bar grow" style="width:75%;animation-delay:${.3+i*.2}s"></div><span class="num pop" style="width:56px;height:56px;font-size:30px;animation-delay:${.9+i*.25}s">${i+1}</span></div><div class="bar" style="width:55%"></div>`).join('')}</div><div class="card in" style="flex:1;text-align:right;display:flex;flex-direction:column;gap:22px;justify-content:center;animation-delay:1.4s"><b class="cyan">${esc(v.title||'الموضع في الملف')}</b>${bars([90,80],1.6)}<div class="mark pop" style="font-size:38px;padding:10px;animation-delay:2s">${esc(v.quote||'الفقرة التي استند إليها الجواب')}</div>${bars([85,70],1.7)}</div></div>`);
   },
   folders(v){
-    return v.items.map((f,i)=>`<div class="panel pop" style="width:700px;animation-delay:${.2+i*.5}s"><div class="cyan" style="font-size:56px;font-weight:700;margin-bottom:30px">📁 ${esc(f[0])}</div>${f.slice(1).map((x,j)=>`<div class="pill in" style="margin-bottom:20px;animation-delay:${.6+i*.5+j*.25}s">${esc(x)}</div>`).join('')}</div>`).join('');
+    return v.items.map((f,i)=>`<div class="item panel pop" style="width:700px;animation-delay:${.2+i*.5}s"><div class="cyan" style="font-size:56px;font-weight:700;margin-bottom:30px">📁 ${esc(f[0])}</div>${f.slice(1).map((x,j)=>`<div class="pill in" style="margin-bottom:20px;animation-delay:${.6+i*.5+j*.25}s">${esc(x)}</div>`).join('')}</div>`).join('');
   },
   list(v){ // صفوف قائمة/إعدادات، on = المميز
-    return `<div class="panel in" style="width:1100px;display:flex;flex-direction:column;gap:22px">${v.title?`<div style="font-size:48px;font-weight:700" class="cyan">${esc(v.title)}</div>`:''}${v.items.map((x,i)=>`<div class="pill in ${v.on===i?'on':''}" style="animation-delay:${.3+i*.3}s">${esc(x)}</div>`).join('')}</div>`;
+    return `<div class="panel in" style="width:1100px;display:flex;flex-direction:column;gap:22px">${v.title?`<div style="font-size:48px;font-weight:700" class="cyan">${esc(v.title)}</div>`:''}${v.items.map((x,i)=>`<div class="item pill in ${v.on===i?'on':''}" style="animation-delay:${.3+i*.3}s">${esc(x)}</div>`).join('')}</div>`;
   },
   search(v){
     const p = typed(v.query);
@@ -66,7 +66,7 @@ const L = {
   },
   wave(v){
     const n=56;
-    return win(v.app, `${v.text?`<div class="pill" style="white-space:normal;text-align:center">${typed(v.text).html}</div>`:''}<div style="display:flex;gap:9px;align-items:center;justify-content:center;height:220px">${Array.from({length:n},(_,i)=>`<div class="pop" style="width:13px;border-radius:8px;background:#22d3ee;height:${30+Math.abs(Math.sin(i*.7)*Math.cos(i*.23))*180}px;animation-delay:${.6+i*.03}s"></div>`).join('')}</div><div style="display:flex;gap:30px;justify-content:center">${(v.chips||[]).map((c,i)=>`<div class="pill pop ${i===0?'on':''}" style="animation-delay:${1.2+i*.3}s">${esc(c)}</div>`).join('')}</div>`);
+    return win(v.app, `${v.text?`<div class="pill" style="white-space:normal;text-align:center">${typed(v.text).html}</div>`:''}<div style="display:flex;gap:9px;align-items:center;justify-content:center;height:220px">${Array.from({length:n},(_,i)=>`<div class="pop" style="width:13px;border-radius:8px;background:#22d3ee;height:${30+Math.abs(Math.sin(i*.7)*Math.cos(i*.23))*180}px;animation-delay:${.6+i*.03}s"></div>`).join('')}</div><div style="display:flex;gap:30px;justify-content:center">${(v.chips||[]).map((c,i)=>`<div class="item pill pop ${i===0?'on':''}" style="animation-delay:${1.2+i*.3}s">${esc(c)}</div>`).join('')}</div>`);
   },
   notice(v){
     return `<div class="panel in" style="width:1300px;text-align:center;padding:70px"><div class="pop" style="font-size:150px;animation-delay:.3s">${v.icon}</div><div style="font-size:64px;font-weight:700;margin:20px 0;line-height:1.5">${esc(v.big)}</div><div class="dim" style="font-size:40px;line-height:1.6">${esc(v.sub||'')}</div></div>`;
@@ -85,8 +85,9 @@ const L = {
   },
 };
 
+let cam = null;
 window.build = s => {
-  typers = [];
+  typers = []; cam = null;
   if(s.overlay){
     document.body.className='';
     document.body.innerHTML = `<div class="brand">TECH4U</div>` + (s.screen?`<div class="lower in" style="animation-delay:.4s"><i></i>${esc(s.screen)}</div>`:'');
@@ -95,7 +96,10 @@ window.build = s => {
     document.body.className='bg';
     document.body.innerHTML = `<div class="brand">TECH4U</div>${s.kind==='REC'?'<div class="tag">رسم توضيحي</div>':''}
       <div class="head in"><i></i><h1>${esc(s.screen)}</h1></div><div class="stage">${L[v.layout](v)}</div>`;
+    cam = {el:document.querySelector('.stage'), dur:s.dur};
+    document.querySelectorAll('.item').forEach((el,i)=>{ if(s.cues && s.cues[i]!=null) el.style.animationDelay = s.cues[i]+'s'; });
   }
+  if(s.wipe) document.body.insertAdjacentHTML('beforeend','<div class="wipe"></div><div class="wipe w2"></div>');
   render(0);
 };
 window.render = t => {
@@ -103,6 +107,11 @@ window.render = t => {
   for(const y of typers){
     const k = Math.max(0, Math.min(1, (t-y.start)/y.dur));
     const el = document.getElementById(y.id); if(el) el.textContent = y.text.slice(0, Math.round(k*y.text.length));
+  }
+  if(cam){ // كاميرا: تقريب بطيء، وفي المشاهد الطويلة قفزة تقريب في منتصفها حتى لا تثبت الصورة
+    const k = Math.min(1, t/cam.dur);
+    const q = cam.dur>4 ? Math.max(0, Math.min(1, (t-cam.dur*.55)/.25)) : 0;
+    cam.el.style.transform = `scale(${1 + .05*k + .06*(1-(1-q)**3)})`;
   }
 };
 // متى تنتهي كل الحركات (ثوانٍ)
