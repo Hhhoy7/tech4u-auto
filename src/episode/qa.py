@@ -7,6 +7,16 @@ def _ff(path, *args):
                           capture_output=True, text=True).stderr
 
 
+def _blank(path, step=2):
+    """ثوانٍ يكون فيها كل ما فوق منطقة الترجمة لوناً واحداً؛ لقطتان متتاليتان = مشهد فارغ."""
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-vf",
+                          f"fps=1/{step},crop=iw:ih*0.8:0:0,scale=160:72,format=gray", "-f", "rawvideo", "-"],
+                         capture_output=True, check=True).stdout
+    n = 160 * 72
+    flat = [max(f) - min(f) < 24 for f in (raw[i:i + n] for i in range(0, len(raw), n))]
+    return [i * step for i in range(1, len(flat)) if flat[i] and flat[i - 1] and not (i > 1 and flat[i - 2])]
+
+
 def check(path, expected=None):
     """يعيد (أخطاء، تنبيهات، أرقام)."""
     info = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json",
@@ -24,6 +34,8 @@ def check(path, expected=None):
         errors.append(f"شاشة سوداء من {float(a):.1f} إلى {float(b):.1f} ث")
     for a in re.findall(r"freeze_start: ([\d.]+)", log):
         warns.append(f"صورة شبه ثابتة أكثر من 4 ث عند {float(a):.1f} ث")
+    for t in _blank(path):
+        errors.append(f"مشهد فارغ (عنوان ومحتوى غير ظاهرين) عند {t:.0f} ث")
     if "audio" in streams:
         log = _ff(path, "-vn", "-af", "ebur128=peak=true")
         summary = log[log.rfind("Summary:"):]

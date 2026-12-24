@@ -103,6 +103,8 @@ window.build = s => {
   render(0);
 };
 window.render = t => {
+  // يُخفى شريط الانتقال بعد انتهائه، وإلا أخفى المشهد كله في لقطة المتصفح
+  for(const w of document.querySelectorAll('.wipe')) w.style.display = t < .55 ? '' : 'none';
   for(const a of document.getAnimations()){ a.pause(); a.currentTime = t*1000; }
   for(const y of typers){
     const k = Math.max(0, Math.min(1, (t-y.start)/y.dur));
