@@ -1,0 +1,310 @@
+# تصميم مشاهد GFX و REC للحلقة 01 (رقم المشهد: القالب وبياناته)
+3:
+  items: &id002
+  - - ChatGPT
+    - الكتابة
+  - - Claude
+    - الملفات
+  - - Perplexity
+    - البحث
+  - - Gemini Notebook
+    - المذاكرة
+  - - Gamma
+    - العروض
+  - - Canva
+    - التصميم
+  - - ElevenLabs
+    - الصوت
+  layout: cards
+  numbered: true
+4:
+  items:
+  - ChatGPT
+  - Claude
+  - Perplexity
+  - Notebook
+  - Gamma
+  - Canva
+  - ElevenLabs
+  layout: flow
+  lit: []
+  lock: 🔒 خطة العمل في النهاية
+5:
+  big: لكل أداة خطة مجانية… لكن بحدود
+  icon: 🏷️
+  layout: notice
+  sub: الحدود تتغير، فراجع صفحة الأسعار الرسمية
+6:
+  layout: intro
+  name: ChatGPT
+  num: 1
+  role: الكتابة والأفكار
+7:
+  app: ChatGPT
+  layout: chat
+  prompt: اكتب لي إيميل
+  reply: weak
+8:
+  items:
+  - - من أنت
+  - - لمن تكتب
+  - - ماذا تريد
+  - - النبرة
+  layout: cards
+  step: 0.45
+9:
+  app: ChatGPT
+  layout: chat
+  prompt: أنا موظف، اكتب رسالة قصيرة ومهذبة لمديري أطلب تأجيل التسليم يومين بسبب تأخر البيانات
+10:
+  a: الرد العام
+  b: بعد التعديل
+  bn: «اجعلها أقصر وأقل رسمية»
+  layout: compare
+11:
+  app: ChatGPT
+  layout: chat
+  prompt: قبل أن تكتب، اسألني عما ينقصك
+  reply: ask
+12:
+  app: ChatGPT
+  layout: chat
+  prompt: 'أعطني 3 صيغ: رسمية وودية ومختصرة'
+  reply: three
+13:
+  layout: intro
+  name: Claude
+  num: 2
+  role: قارئ الملفات الطويلة
+14:
+  app: Claude
+  layout: chat
+  prompt: ما أهم 5 نقاط؟ وما الذي يجب أن أنتبه له؟
+  reply: points
+15:
+  app: Claude
+  layout: cite
+16:
+  items:
+  - 📄 ملفاتك
+  - 📝 تعليماتك الثابتة
+  - 💬 محادثات تتبعها
+  layout: list
+  title: مشروع جديد
+17:
+  items:
+  - - دراستي
+    - المقرر
+    - ملاحظاتي
+  - - عملي
+    - تقارير سابقة
+    - أسلوب الكتابة
+  layout: folders
+18:
+  items:
+  - الحساب
+  - الخصوصية 🔒
+  - المظهر
+  layout: list
+  'on': 1
+  title: الإعدادات
+19:
+  layout: intro
+  name: Perplexity
+  num: 3
+  role: البحث بالمصادر
+20:
+  app: Perplexity
+  layout: search
+  query: كيف يؤثر النوم على التركيز؟
+21:
+  app: Perplexity
+  layout: chat
+  prompt: ما أقوى دليل على ذلك؟
+22:
+  app: المصدر الأصلي
+  layout: cite
+  quote: هل تقول هذه الجملة ما نُسب إليها؟
+  title: داخل المصدر
+23:
+  cols: 3
+  items:
+  - - 🔎 بحث
+  - - ⚖️ مقارنة
+  - - 📌 متابعة
+  layout: cards
+  step: 0.5
+24:
+  layout: question
+  q: ما المهمة التي تأكل أكبر وقت من أسبوعك؟
+  sub: اكتبها في التعليقات
+25:
+  from: NotebookLM
+  layout: rename
+  to: Gemini Notebook
+26:
+  app: Gemini Notebook
+  files:
+  - ملف PDF
+  - رابط مقال
+  - ملاحظاتي
+  layout: upload
+  note: الإجابات من هذه المصادر
+27:
+  app: Gemini Notebook
+  layout: chat
+  prompt: اصنع 10 أسئلة مراجعة من هذه المصادر
+  reply: points
+28:
+  app: Gemini Notebook
+  labels:
+  - المشترك
+  - الاختلاف
+  - الخلاصة
+  layout: chat
+  prompt: ما المشترك بين المصادر وأين تختلف؟
+  reply: three
+29:
+  items:
+  - إرسال العرض — سارة
+  - تحديث الميزانية — أحمد
+  - حجز القاعة — ليلى
+  layout: list
+  title: القرارات والمسؤولون
+30:
+  app: Gemini Notebook
+  chips:
+  - ملخص صوتي
+  - العربية
+  layout: wave
+31:
+  app: Gemini Notebook
+  layout: cite
+  title: المصدر الأصلي
+32:
+  layout: intro
+  name: Gamma
+  num: 5
+  role: عرض تقديمي من فكرة
+33:
+  app: Gamma
+  layout: slides
+  prompt: خطة تسويق لمقهى صغير
+34:
+  app: Gamma
+  layout: slides
+  note: من تقرير إلى شرائح
+  prompt: الصق هنا تقريرك أو ملاحظاتك
+35:
+  items:
+  - ملف PDF
+  - ملف PowerPoint
+  - رابط مشاركة
+  layout: list
+  title: تصدير العرض
+36:
+  items:
+  - ✂️ احذف الحشو
+  - ➕ أضف مثالاً من واقعك
+  - ✔️ تأكد من كل رقم
+  layout: list
+  title: راجع قبل التسليم
+37:
+  layout: rtl
+38:
+  layout: intro
+  name: Canva
+  num: 6
+  role: تصميم دون خبرة
+39:
+  app: Canva
+  layout: canvas
+  pick: 2
+  titles:
+  - قالب
+  - لونك
+  - نصك
+40:
+  app: Canva
+  layout: canvas
+  note: هوية واحدة
+  same: true
+  titles:
+  - نصيحة 1
+  - نصيحة 2
+  - نصيحة 3
+41:
+  app: Canva
+  layout: canvas
+  paid: 1
+42:
+  a: مزدحم
+  b: نظيف
+  bn: خطان · ثلاثة ألوان · مساحة فارغة
+  layout: compare
+  messy: true
+43:
+  layout: intro
+  name: ElevenLabs
+  num: 7
+  role: صوت من النص
+45:
+  app: ElevenLabs
+  chips:
+  - صوت 1
+  - صوت 2
+  layout: wave
+  text: جمل قصيرة، وعلامات ترقيم.
+46:
+  app: ElevenLabs
+  chips:
+  - إعادة التوليد
+  layout: wave
+  text: عَلِمَ · عِلْم · عَلَم
+47:
+  big: الخطة المجانية لا تمنح حق الاستخدام التجاري
+  icon: ⚠️
+  layout: notice
+  sub: 'المصدر: مركز مساعدة ElevenLabs'
+48:
+  big: لا تقلّد صوت أحد دون إذنه الصريح
+  icon: 🎙️🔒
+  layout: notice
+49:
+  layout: calendar
+50:
+  items: &id001
+  - ابحث
+  - افهم
+  - رتّب
+  - صمّم وقدّم
+  layout: flow
+  lit: 0
+51:
+  items: *id001
+  layout: flow
+  lit: 1
+52:
+  items: *id001
+  layout: flow
+  lit: 2
+53:
+  items: *id001
+  layout: flow
+  lit: 3
+55:
+  items: *id001
+  layout: flow
+  lit: -1
+57:
+  items: *id002
+  layout: cards
+  numbered: true
+  step: 0.08
+58:
+  items: *id002
+  layout: cards
+  'on': 0
+59:
+  layout: end
+  next: 7 إعدادات في هاتفك غيّرها الآن

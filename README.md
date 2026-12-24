@@ -33,4 +33,4 @@
 - `script_template.md` و`shot_list_format.md`: قالب السكربت وصيغة جدول المشاهد.
 - `video_ideas.md` و`episodes/`: الأفكار وسيناريوهات الحلقات.
 
-هذه الملفات للعمل اليدوي، ولا يقرأها `src/main.py` حالياً.
+هذه الملفات للعمل اليدوي، ولا يقرأها `src/main.py`. تُنتَج منها الفيديوهات بـ `src/episode/build.py` (التفاصيل في `content/STATUS.md`).
