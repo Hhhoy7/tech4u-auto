@@ -1,5 +1,5 @@
 """مؤثرات صوتية مولّدة برمجياً (مجانية وبلا حقوق) ومزج الصوت النهائي."""
-import math, random, struct, wave
+import math, random, struct, subprocess, wave
 
 SR = 48000
 
@@ -45,6 +45,13 @@ def sfx_track(events, total, path):
         w.setframerate(SR)
         data = buf[:int(total * SR)]
         w.writeframes(struct.pack(f"<{len(data)}h", *(int(max(-1, min(1, v)) * 32000) for v in data)))
+
+
+def ambience(total, path):
+    """صوت خلفية غير موسيقي (همس غرفة) مولّد برمجياً: ضجيج بني مرشَّح، مجاني وبلا حقوق."""
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i",
+                    f"anoisesrc=color=brown:amplitude=0.12:sample_rate={SR}:seed=7:d={total:.3f}",
+                    "-af", "highpass=f=90,lowpass=f=900", str(path)], check=True)
 
 
 def mix_filter(voices, sfx, music, gap, total):

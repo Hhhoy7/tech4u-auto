@@ -5,7 +5,7 @@
 
 اختياري بجانب ملف الحلقة:
   assets/<الحلقة>/007.mp4|jpg|png   لقطة Flow أو صورة مولّدة تحل محل رسم المشهد 7
-  assets/ambience/*.mp3             أصوات خلفية غير موسيقية (أول ملف). القناة بلا موسيقى.
+  assets/ambience/*.mp3             أصوات خلفية غير موسيقية (أول ملف)، وإلا يُولَّد همس غرفة خافت. القناة بلا موسيقى.
 """
 import argparse, json, re, subprocess, sys
 from pathlib import Path
@@ -220,7 +220,10 @@ def main():
 
     total = sum(s["frames"] for s in scenes) / FPS
     audio.sfx_track(sound_events(scenes, spec), total, work / "sfx.wav")
-    music = next(iter(sorted((ep.parent / "assets" / "ambience").glob("*.mp3"))), None)
+    bed = next(iter(sorted((ep.parent / "assets" / "ambience").glob("*.mp3"))), None)
+    if not bed:
+        bed = work / "ambience.wav"
+        audio.ambience(total, bed)
 
     final = work / ("preview.mp4" if a.preview else f"{ep.stem}.mp4")
     cmd = ["ffmpeg", "-y", "-i", str(joined)]
@@ -229,12 +232,10 @@ def main():
     voice_idx = list(range(1, len(audios) + 1))
     sfx_idx = len(audios) + 1
     cmd += ["-i", str(work / "sfx.wav")]
-    music_idx = None
-    if music:
-        music_idx = sfx_idx + 1
-        cmd += ["-stream_loop", "-1", "-i", str(music)]
+    bed_idx = sfx_idx + 1
+    cmd += ["-stream_loop", "-1", "-i", str(bed)]
     fc = f"[0:v]ass={work / 'captions.ass'}:fontsdir={ROOT / 'fonts'}[v];"
-    fc += audio.mix_filter(voice_idx, sfx_idx, music_idx, GAP, total)
+    fc += audio.mix_filter(voice_idx, sfx_idx, bed_idx, GAP, total)
     cmd += ["-filter_complex", fc, "-map", "[v]", "-map", "[a]", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
             "-t", f"{total:.3f}", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
             "-movflags", "+faststart", str(final)]

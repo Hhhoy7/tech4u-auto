@@ -41,5 +41,11 @@ expected = sum(0.4 * len(s["text"].split()) for s in scenes)
 got = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
                             str(ROOT / "output" / "mini" / "mini.mp4")], capture_output=True, text=True).stdout)
 assert abs(got - expected) < 1.5, (got, expected)
+subprocess.run([sys.executable, str(ROOT / "src" / "episode" / "shorts.py"), str(FIX / "mini.md"),
+                "--min", "1"], check=True)
+shorts = sorted((ROOT / "output" / "mini" / "shorts").glob("*.mp4"))
+size = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=width,height",
+                       "-of", "csv=p=0", str(shorts[0])], capture_output=True, text=True).stdout.strip()
+assert len(shorts) == 2 and size == "1080,1920", (shorts, size)
 shutil.rmtree(assets)
 print("نجح الاختبار")

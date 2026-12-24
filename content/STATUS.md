@@ -29,6 +29,8 @@
 - لقطات Flow والصور: `content/episodes/assets/01-ai-tools/007.mp4` (رقم المشهد). **لا موسيقى** (24-12-2026). أصوات خلفية غير موسيقية اختيارية: `content/episodes/assets/ambience/*.mp3`. المجلد خارج git.
 - البناء يعطي: الفيديو، `captions.srt`، `chapters.txt`، `thumbnail.jpg`، `qa.txt` (فحص تلقائي للسواد والثبات ومستوى الصوت).
 - فيه: توقيت العناصر والترجمة على الكلام، تقريب كاميرا، انتقال بين الأقسام، مؤثرات صوتية مولّدة محلياً، خفض صوت الخلفية أثناء الكلام.
+- Shorts بعد البناء: `python3 src/episode/shorts.py content/episodes/01-ai-tools.md` (مقطع عمودي لكل قسم، حتى 59 ثانية، دون رفع).
+- صوت الخلفية: همس غرفة يُولَّد تلقائياً إن لم يوجد ملف في `assets/ambience/`.
 - الاختبار دون رصيد: `python3 tests/test_montage.py`.
 - يتطلب: `pip install -r requirements.txt` وNode مع playwright و`PIXABAY_API_KEY`.
 
