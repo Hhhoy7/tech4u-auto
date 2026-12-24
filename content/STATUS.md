@@ -23,6 +23,10 @@
 
 لا يُصنع فيديو قبل اكتمال الأدوات كلها وطلب صاحب القناة.
 
+### نتيجة الفحص (24-12-2026): فشل `invalid_client`
+القيم المحفوظة في غير أماكنها (فُحصت البادئات فقط): `YT_CLIENT_ID` فيه رمز تفويض (`4/`)، و`YT_CLIENT_SECRET` فيه Refresh token (`1//`)، و`YT_REFRESH_TOKEN` فيه Access token (`ya29.`).
+المطلوب: `YT_CLIENT_ID` و`YT_CLIENT_SECRET` من Google Cloud Console، وقيمة `1//` في `YT_REFRESH_TOKEN`، ثم إعادة الفحص في جلسة جديدة.
+
 ## أدوات الإنتاج (`src/episode/`)
 - `python3 src/episode/build.py content/episodes/01-ai-tools.md --narration` يكتب نص كل قسم في `output/01-ai-tools/voice/section-NN.txt`.
 - لكل قسم ملفان بالاسم نفسه: `section-NN.mp3`، و`section-NN.words.json` (قائمة `words` التي يرجعها `creative_get_flow_run_status` من ElevenLabs، مجاناً).
