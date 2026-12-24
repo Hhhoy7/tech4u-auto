@@ -3,11 +3,10 @@ import datetime
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
-from common import env
+from yt_creds import credentials
 
 def _service():
-    creds = Credentials(None, refresh_token=env("YT_REFRESH_TOKEN"),
-                        client_id=env("YT_CLIENT_ID"), client_secret=env("YT_CLIENT_SECRET"),
+    creds = Credentials(None, **credentials(),
                         token_uri="https://oauth2.googleapis.com/token",
                         scopes=["https://www.googleapis.com/auth/youtube.upload",
                                 "https://www.googleapis.com/auth/youtube"])
