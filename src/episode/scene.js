@@ -96,9 +96,10 @@ window.build = s => {
     document.body.className='bg';
     document.body.innerHTML = `<div class="brand">TECH4U</div>${s.kind==='REC'?'<div class="tag">رسم توضيحي</div>':''}
       <div class="head in"><i></i><h1>${esc(s.screen)}</h1></div><div class="stage">${L[v.layout](v)}</div>`;
-    cam = {el:document.querySelector('.stage'), dur:s.dur};
+    cam = {el:document.querySelector('.stage'), s};
     document.querySelectorAll('.item').forEach((el,i)=>{ if(s.cues && s.cues[i]!=null) el.style.animationDelay = s.cues[i]+'s'; });
   }
+  motion.build(s);
   if(s.wipe) document.body.insertAdjacentHTML('beforeend','<div class="wipe"></div><div class="wipe w2"></div>');
   render(0);
 };
@@ -110,11 +111,8 @@ window.render = t => {
     const k = Math.max(0, Math.min(1, (t-y.start)/y.dur));
     const el = document.getElementById(y.id); if(el) el.textContent = y.text.slice(0, Math.round(k*y.text.length));
   }
-  if(cam){ // كاميرا: تقريب بطيء، وفي المشاهد الطويلة قفزة تقريب في منتصفها حتى لا تثبت الصورة
-    const k = Math.min(1, t/cam.dur);
-    const q = cam.dur>4 ? Math.max(0, Math.min(1, (t-cam.dur*.55)/.25)) : 0;
-    cam.el.style.transform = `scale(${1 + .05*k + .06*(1-(1-q)**3)})`;
-  }
+  if(cam) cam.el.style.transform = motion.camera(cam.s, t);
+  motion.render(t);
 };
 // متى تنتهي كل الحركات (ثوانٍ)
 window.animEnd = () => Math.max(0, ...document.getAnimations().map(a=>a.effect.getComputedTiming().endTime/1000), ...typers.map(y=>y.start+y.dur));

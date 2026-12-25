@@ -19,7 +19,7 @@ const fs = require('fs'), path = require('path');
       await page.evaluate(s => window.build(s), s);
       await page.evaluate(() => document.fonts.ready);
       // فوق اللقطات نقف بعد انتهاء الحركة؛ الرسوم نرسمها كاملة لأن الكاميرا تتحرك طوال المشهد
-      const end = s.overlay ? Math.min(await page.evaluate(() => window.animEnd()) + 0.05, s.dur) : s.dur;
+      const end = s.dur; // الشخصية تتحرك طوال المشهد
       const n = Math.max(1, Math.ceil(end * s.fps));
       for (let i = 0; i < n + (s.overlay ? 1 : 0); i++) {
         await page.evaluate(t => window.render(t), i / s.fps);

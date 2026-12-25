@@ -152,13 +152,14 @@ def captions(scenes, work):
         timed = [(w, a, b) for w, (a, b) in zip(s["text"].split(), s["words"])]
         chunks += subtitles.chunks(timed, s["start"], max_words=6, max_chars=40)
     subtitles.build(chunks, work / "captions.ass", work / "captions.srt")
+    subtitles.karaoke([(w, s["start"] + a, s["start"] + b, s["sec"])
+                       for s in scenes for w, (a, b) in zip(s["text"].split(), s["words"])], work / "captions.ass")
 
 
 def sound_events(scenes, specs):
     events = []
     for s, spec in zip(scenes, specs):
-        first = s["n"] == 1 or s["sec"] != scenes[s["n"] - 2]["sec"]
-        events.append((s["start"], "impact" if first else "whoosh"))
+        events.append((s["start"], "impact" if s["first"] else "whoosh"))
         events += [(s["start"] + t, "pop") for t in spec["cues"]]
     return events
 
@@ -171,6 +172,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("episode")
     ap.add_argument("--preview", action="store_true", help="فيديو صامت بمدد تقديرية")
+    ap.add_argument("--sections", help="عينة من أقسام محددة، مثل 3 أو 2,3")
     ap.add_argument("--narration", action="store_true", help="اكتب نص كل قسم ثم توقف")
     a = ap.parse_args()
     ep = Path(a.episode).resolve()
@@ -190,6 +192,11 @@ def main():
     missing = [s["n"] for s in scenes if s["kind"] != "STK" and not clips[s["n"]] and s["n"] not in vis]
     if missing:
         raise SystemExit(f"مشاهد بلا تصميم: {missing}")
+    if a.sections:
+        keep = {int(x) for x in a.sections.split(",")}
+        scenes = [s for s in scenes if s["sec"] in keep]
+    for i, s in enumerate(scenes):
+        s["first"] = i == 0 or s["sec"] != scenes[i - 1]["sec"]
     audios = timeline(scenes, work / "voice", a.preview)
 
     used = set()
@@ -200,10 +207,10 @@ def main():
                 raise SystemExit(f"لم توجد لقطة للمشهد {s['n']}: {s['query']}")
 
     spec = []
-    for s in scenes:
+    length = scenes[-1]["start"] + scenes[-1]["dur"]
+    for i, s in enumerate(scenes):
         media = clips[s["n"]] is not None
-        first = s["n"] == 1 or s["sec"] != scenes[s["n"] - 2]["sec"]
-        spec.append({**s, "fps": FPS, "overlay": media, "wipe": first and s["n"] > 1,
+        spec.append({**s, "fps": FPS, "overlay": media, "wipe": s["first"] and i > 0, "total": length,
                      "visual": vis.get(s["n"]), "cues": [] if media else cues(s, vis.get(s["n"]))})
     (work / "scenes.json").write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
     subprocess.run(["node", str(HERE / "render.js"), str(work / "scenes.json"), str(work / "frames")], check=True)
@@ -225,7 +232,7 @@ def main():
         bed = work / "ambience.wav"
         audio.ambience(total, bed)
 
-    final = work / ("preview.mp4" if a.preview else f"{ep.stem}.mp4")
+    final = work / ("sample.mp4" if a.sections else "preview.mp4" if a.preview else f"{ep.stem}.mp4")
     cmd = ["ffmpeg", "-y", "-i", str(joined)]
     for f in audios:
         cmd += ["-i", str(f)]
@@ -242,12 +249,12 @@ def main():
     run(cmd)
 
     thumb = ep.with_suffix(".thumbnail.json")
-    if thumb.exists():
+    if thumb.exists() and not a.sections:
         subprocess.run(["node", str(HERE / "thumbnail.js"), str(thumb), str(work / "thumbnail.jpg")], check=True)
 
     chapters = []
     for s in scenes:
-        if s["n"] == 1 or s["sec"] != scenes[s["n"] - 2]["sec"]:
+        if s["first"]:
             chapters.append(f"{stamp(s['start'])} {s['section']}")
     (work / "chapters.txt").write_text("\n".join(chapters) + "\n", encoding="utf-8")
     result = qa.check(final, total)
