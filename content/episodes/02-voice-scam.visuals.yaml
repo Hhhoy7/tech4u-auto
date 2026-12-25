@@ -1,14 +1,14 @@
 # تصميم مشاهد الحلقة 02
 1: {layout: call, name: "ابني", bubble: "أمي… أنا في ورطة!", cast: [[mom, scared]], mood: shock, flash: true, shake: true}
-2: {layout: big, lines: ["الصوت صوتي", "لكنني لم أقلها!"], icon: "😳", mood: shock, big: true, flash: true}
+2: {layout: big, lines: ["الصوت صوتي", "لكنني لم أقلها!"], icon: "❗", mood: shock, big: true, flash: true}
 3: {layout: clone, a: "تسجيل قديم", mid: "ذكاء اصطناعي", b: "ما تسمعه الآن", mood: wow}
 4: {layout: call, name: "ابني", cast: [[mom, worried]], mood: warn}
 5: {layout: act, cast: [[mom, scared]], prop: phone, bubble: "ماما… أرجوكِ!", mood: sad}
 6: {layout: act, cast: [[scammer, sly]], prop: phone, bubble: "لا تخبري أحداً… حوّلي حالاً!", mood: angry, shake: true}
-7: {layout: big, lines: ["هل ستفكر", "بهدوء؟"], icon: "🤔", mood: think, big: true}
+7: {layout: big, lines: ["هل ستفكر", "بهدوء؟"], icon: "❓", mood: think, big: true}
 8: {layout: act, cast: [[mom, scared]], prop: bank, mood: shock, shake: true}
 9: {layout: act, cast: [[you, happy], [mom, happy]], bubble: "هذا صوت ابني!", mood: happy}
-10: {layout: big, lines: ["الخوف", "يسبق التفكير"], icon: "😨", mood: warn, big: true, flash: true}
+10: {layout: big, lines: ["الخوف", "يسبق التفكير"], icon: "⚡", mood: warn, big: true, flash: true}
 11: {layout: big, lines: ["الفكرة", "بسيطة ومخيفة"], icon: "💡", mood: think}
 12: {layout: act, cast: [[scammer, sly]], prop: social, mood: warn}
 13: {layout: act, cast: [[scammer, sly]], prop: laptop, mood: think}
@@ -19,7 +19,7 @@
 18: {layout: call, name: "ابني ❤️", cast: [[scammer, sly]], mood: warn, shake: true}
 19: {layout: big, lines: ["3 علامات", "للخطر"], icon: "🚨", mood: warn, big: true, flash: true}
 20: {layout: big, lines: ["الآن!", "حالاً!", "فوراً!"], icon: "⏰", mood: shock, shake: true, step: 0.7}
-21: {layout: act, cast: [[scammer, sly]], bubble: "🤫 لا تخبر أحداً", mood: think}
+21: {layout: act, cast: [[scammer, sly]], bubble: "لا تخبر أحداً", mood: think}
 22: {layout: cards, early: true, cols: 3, items: [["💸 حوالة سريعة", "صعبة الاسترجاع"], ["🪙 عملات رقمية", "صعبة الاسترجاع"], ["🎁 بطاقات هدايا", "صعبة الاسترجاع"]], mood: warn}
 23: {layout: big, lines: ["لا تثق", "بالصوت"], icon: "🛑", mood: warn, big: true, flash: true}
 24: {layout: flow, items: ["أغلق الخط", "اتصل بالرقم الذي تعرفه"], lit: -1, mood: point}
@@ -32,13 +32,13 @@
 31: {layout: big, lines: ["حوّلت المال؟", "لا تنتظر"], icon: "⚠️", mood: warn, flash: true}
 32: {layout: act, cast: [[you, worried]], prop: bank, bubble: "أوقفوا العملية فوراً!", mood: point}
 33: {layout: cards, cols: 3, items: [["📞 الرقم", "احفظه"], ["💬 الرسائل", "لا تحذفها"], ["🧾 الإيصال", "احتفظ به"]], mood: point}
-34: {layout: notice, icon: "👮", big: "بلّغ الشرطة", sub: "بلاغك قد ينقذ غيرك", mood: point}
+34: {layout: notice, icon: "🚓", big: "بلّغ الشرطة", sub: "بلاغك قد ينقذ غيرك", mood: point}
 35: {layout: act, cast: [[mom, relieved]], bubble: "لست غبياً… الخدعة متقنة", mood: happy}
 36: {layout: question, q: "كيف تختارون كلمة سر جيدة؟", sub: "ثلاث قواعد", mood: think}
-37: {layout: list, title: "لا تستخدم", items: ["🎂 تاريخ ميلاد", "👶 اسم طفل", "📱 شيئاً منشوراً"], mood: warn}
+37: {layout: list, title: "لا تستخدم", items: ["🎂 تاريخ ميلاد", "🧸 اسم طفل", "📱 شيئاً منشوراً"], mood: warn}
 38: {layout: big, lines: ["«البطيخة", "تطير ليلاً» 🍉"], mood: happy, big: true}
 39: {layout: act, cast: [[scammer, angry]], prop: phone, bubble: "انسي الكلمة!!", mood: warn, shake: true}
-40: {layout: act, cast: [[mom, scared]], prop: phone, bubble: "ماما بسرعة… 😭", mood: sad}
+40: {layout: act, cast: [[mom, scared]], prop: phone, bubble: "ماما بسرعة…", mood: sad}
 41: {layout: act, cast: [[mom, think]], prop: phone, bubble: "ما كلمة السر؟", mood: wow, flash: true}
 42: {layout: big, lines: ["…", "انقطع الخط"], icon: "📵", mood: think}
 43: {layout: act, cast: [[mom, relieved], [you, happy]], bubble: "أنا في البيت يا أمي!", mood: happy}

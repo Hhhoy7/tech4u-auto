@@ -32,7 +32,9 @@
       mood = (s.visual && s.visual.mood) || mood;
       emoji = (s.visual && s.visual.emoji) ?? emoji;
       S = {...s, mood};
-      document.documentElement.style.setProperty('--a', ACCENTS[(s.sec||0) % ACCENTS.length]);
+      const acc = (s.theme && s.theme.accents) || ACCENTS;
+      document.documentElement.style.setProperty('--a', acc[(s.sec||0) % acc.length]);
+      if(s.theme) document.documentElement.style.setProperty('--bg', s.theme.bg);
       let html = `<div id="bot">${bot()}</div><div id="prog"><i></i></div>`;
       if(!s.overlay){
         html += `<div id="fx">${Array.from({length:4},(_,i)=>`<b class="blob" id="bl${i}"></b>`).join('')}${

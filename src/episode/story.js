@@ -3,42 +3,22 @@
   const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
   const d = i => `animation-delay:${i}s`;
   const PEOPLE = {
-    mom:     {skin:'#f0c3a0', body:'#7c3aed', veil:'#4c1d95'},
-    you:     {skin:'#e8b48c', body:'#0ea5e9', hair:'#20150f'},
-    dad:     {skin:'#dca57d', body:'#0f766e', hair:'#9ca3af', beard:'#d1d5db'},
-    kid:     {skin:'#f3cbaa', body:'#f97316', hair:'#3b2416'},
-    scammer: {skin:'#c99d84', body:'#111827', hood:'#1f2937'},
+    mom:     {face:'#e9d5ff', body:'#7c3aed', veil:1},
+    you:     {face:'#e0f2fe', body:'#0ea5e9', hair:'#0c4a6e'},
+    dad:     {face:'#ccfbf1', body:'#0f766e', hair:'#64748b'},
+    kid:     {face:'#ffedd5', body:'#f97316', hair:'#9a3412'},
+    scammer: {face:'#05070d', body:'#1f2937', hood:'#374151'},
   };
-  // ملامح: ميل الحاجبين، فتحة العين، شكل الفم، عرق ودموع
-  const FACE = {
-    calm:    {brow:[0,0],   eye:13, mouth:'M168 268 Q200 290 232 268'},
-    happy:   {brow:[-6,-6], eye:11, mouth:'M160 262 Q200 312 240 262 Z', blush:1},
-    worried: {brow:[-14,-14],eye:15, mouth:'M170 282 Q200 262 230 282', sweat:1},
-    scared:  {brow:[-18,-18],eye:20, mouth:'M178 278 Q200 250 222 278 Q200 312 178 278 Z', sweat:1, tear:1},
-    think:   {brow:[8,-12], eye:12, mouth:'M175 278 L228 272'},
-    relieved:{brow:[-4,-4], eye:3,  mouth:'M164 264 Q200 302 236 264', blush:1},
-    sly:     {brow:[14,14], eye:8,  mouth:'M166 276 Q205 292 238 258'},
-    angry:   {brow:[16,16], eye:12, mouth:'M170 284 Q200 262 230 284'},
-  };
+  // بلا ملامح وجه: الشعور يظهر برموز حول الرأس وبالحركة (اهتزاز أو تنفس)
+  const FEEL = {calm:'', happy:'✨ ✨', worried:'❗', scared:'‼️ 💧', think:'❓', relieved:'✅', sly:'…', angry:'💢'};
   function person(who, mood, h=540, delay=0){
-    const p = PEOPLE[who], f = FACE[mood] || FACE.calm;
-    const brow = (x, a) => `<path d="M${x-24} 176 L${x+24} 176" stroke="#2a1a12" stroke-width="9" stroke-linecap="round" transform="rotate(${a} ${x} 176)"/>`;
-    const eye = x => `<g class="blink" style="transform-origin:${x}px 212px"><ellipse cx="${x}" cy="212" rx="15" ry="${f.eye}" fill="#fff"/><circle class="look" cx="${x}" cy="212" r="${Math.min(9,f.eye)}" fill="#1b120c"/></g>`;
-    return `<div class="who pop" style="${d(delay)}"><div class="${mood==='scared'?'tremble':'breathe'}"><svg viewBox="0 0 400 470" height="${h}" width="${h*400/470}">
-      ${p.veil?`<path d="M200 40 C70 40 62 190 66 280 C70 360 40 390 40 420 L360 420 C360 390 330 360 334 280 C338 190 330 40 200 40Z" fill="${p.veil}"/>`:''}
+    const p = PEOPLE[who];
+    return `<div class="who pop" style="${d(delay)}">${FEEL[mood]?`<div class="feel">${FEEL[mood]}</div>`:''}<div class="${mood==='scared'?'tremble':'breathe'}"><svg viewBox="0 0 400 470" height="${h}" width="${h*400/470}">
+      ${p.veil?`<path d="M200 40 C70 40 62 190 66 280 C70 360 40 390 40 420 L360 420 C360 390 330 360 334 280 C338 190 330 40 200 40Z" fill="${p.body}"/>`:''}
       ${p.hood?`<path d="M200 30 C60 40 55 250 85 360 L315 360 C345 250 340 40 200 30Z" fill="${p.hood}"/>`:''}
       <path d="M50 470 C55 370 120 340 200 340 C280 340 345 370 350 470Z" fill="${p.body}"/>
-      <rect x="172" y="300" width="56" height="60" rx="24" fill="${p.skin}"/>
-      <ellipse cx="200" cy="214" rx="104" ry="${p.veil?120:126}" fill="${p.skin}"/>
-      ${p.veil?`<path d="M96 196 C100 60 300 60 304 196 C270 120 130 120 96 196Z" fill="${p.veil}"/>`:''}
-      ${p.hair?`<path d="M94 206 C76 70 180 62 204 80 C300 60 330 130 308 210 C290 150 260 134 200 136 C140 134 110 150 94 206Z" fill="${p.hair}"/>`:''}
-      ${p.hood?`<path d="M96 150 C130 60 270 60 304 150 C260 118 140 118 96 150Z" fill="${p.hood}"/><rect x="96" y="150" width="208" height="120" rx="60" fill="#000" opacity=".28"/>`:''}
-      ${brow(158,f.brow[0])}${brow(242,-f.brow[1])}${eye(158)}${eye(242)}
-      ${p.beard?`<path d="M104 240 C110 330 160 352 200 352 C240 352 290 330 296 240 C270 300 130 300 104 240Z" fill="${p.beard}"/>`:''}
-      <path d="${f.mouth}" fill="${/Z$/.test(f.mouth)?'#7f1d1d':'none'}" stroke="#7f1d1d" stroke-width="9" stroke-linecap="round"/>
-      ${f.blush?'<circle cx="126" cy="252" r="20" fill="#f43f5e" opacity=".3"/><circle cx="274" cy="252" r="20" fill="#f43f5e" opacity=".3"/>':''}
-      ${f.sweat?'<path class="drip" d="M320 150 q22 34 0 46 q-22 -12 0 -46Z" fill="#7dd3fc"/>':''}
-      ${f.tear?'<path class="drip" style="animation-delay:.5s" d="M140 232 q12 22 0 30 q-12 -8 0 -30Z" fill="#7dd3fc"/>':''}
+      <ellipse cx="200" cy="210" rx="${p.veil?92:100}" ry="${p.veil?108:118}" fill="${p.face}"/>
+      ${p.hair?`<path d="M98 200 C90 80 170 70 204 84 C290 66 320 130 302 200 C280 140 240 132 200 134 C150 132 118 146 98 200Z" fill="${p.hair}"/>`:''}
     </svg></div></div>`;
   }
   const PHONE = (inner, shake) => `<div class="phone pop ${shake?'ring':''}"><div class="scr">${inner}</div></div>`;
@@ -59,7 +39,7 @@
     },
     // مكالمة واردة
     call(v){
-      return `<div class="scene2">${v.cast?v.cast.map(([w,m],i)=>person(w,m,500,.3+i*.2)).join(''):''}<div class="waves">${PHONE(`<div class="ava">${esc(v.icon||'👦')}</div><b>${esc(v.name)}</b><span>مكالمة واردة…</span><div class="btns"><i class="no">✖</i><i class="yes pulse">✔</i></div>`, true)}<s></s><s style="animation-delay:.5s"></s><s style="animation-delay:1s"></s></div>${v.bubble?`<div class="say pop" style="${d(.9)}">${esc(v.bubble)}</div>`:''}</div>`;
+      return `<div class="scene2">${v.cast?v.cast.map(([w,m],i)=>person(w,m,500,.3+i*.2)).join(''):''}<div class="waves">${PHONE(`<div class="ava">${esc(v.icon||'📱')}</div><b>${esc(v.name)}</b><span>مكالمة واردة…</span><div class="btns"><i class="no">✖</i><i class="yes pulse">✔</i></div>`, true)}<s></s><s style="animation-delay:.5s"></s><s style="animation-delay:1s"></s></div>${v.bubble?`<div class="say pop" style="${d(.9)}">${esc(v.bubble)}</div>`:''}</div>`;
     },
     // صوتك ← البرنامج ← صوت مزيف
     clone(v){
