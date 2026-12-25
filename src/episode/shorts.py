@@ -45,7 +45,7 @@ def ass(title, cues, start, end, path):
         h, rem = divmod(x, 3600)
         m, s = divmod(rem, 60)
         return f"{int(h)}:{int(m):02d}:{s:05.2f}"
-    style = "Style: {},Tajawal,{},{},&H000000FF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,4,1,{},70,70,{},1"
+    style = "Style: {},Tajawal,{},{},&H000000FF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,4,1,{},70,70,{},-1"
     lines = ["[Script Info]", "ScriptType: v4.00+", f"PlayResX: {W}", f"PlayResY: {H}", "WrapStyle: 0", "",
              "[V4+ Styles]",
              "Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,"
