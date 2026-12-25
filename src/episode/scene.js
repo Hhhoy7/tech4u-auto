@@ -11,6 +11,7 @@ function typed(text, start=.4){
 const win = (title, body) => `<div class="panel win in"><div class="top"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span style="margin-right:20px">${title}</span></div><div class="body">${body}</div></div>`;
 
 const L = {
+  ...window.STORY,
   cards(v){ // items:[[عنوان, وصف]], cols, on, numbered
     const cols = v.cols || 4;
     return `<div style="display:flex;flex-wrap:wrap;gap:30px;justify-content:center">${v.items.map((it,i)=>

@@ -70,4 +70,43 @@ body.bg{background:radial-gradient(1400px 800px at 85% -10%,color-mix(in srgb,va
 #prog i{display:block;height:100%;background:var(--a);width:0}
 .wipe{background:var(--a)}.wipe.w2{background:#0f3a63}
 .lower{z-index:3}.lower i{background:var(--a)}
-</style></head><body><script src="motion.js"></script><script src="scene.js"></script></body></html>
+/* مشاهد القصة */
+.scene2{display:flex;align-items:flex-end;justify-content:center;gap:50px;position:relative;width:100%;height:100%}
+.who{align-self:flex-end;filter:drop-shadow(0 24px 30px #000a)}
+.breathe{animation:breathe 2.4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes breathe{50%{transform:scale(1.025) translateY(-6px)}}
+.tremble{animation:tremble .16s linear infinite}
+@keyframes tremble{0%,100%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+.blink{animation:blink 3.2s infinite}@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.look{animation:look 2.8s ease-in-out infinite}@keyframes look{0%,40%{translate:-4px 0}55%,95%{translate:5px 0}}
+.drip{animation:drip 1.3s ease-in infinite}@keyframes drip{from{translate:0 -10px;opacity:0}20%{opacity:1}to{translate:0 70px;opacity:0}}
+.phone{align-self:center;width:330px;height:600px;border-radius:52px;background:#05080f;border:6px solid #3a4667;padding:14px;box-shadow:0 30px 70px #000b;position:relative;z-index:2}
+.phone .scr{width:100%;height:100%;border-radius:38px;background:linear-gradient(#16254a,#0b1224);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;font-size:38px;text-align:center;padding:20px}
+.phone.ring{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both,ring 1s .5s infinite}
+@keyframes ring{0%,55%,100%{rotate:0deg}5%,15%,25%{rotate:-7deg}10%,20%,30%{rotate:7deg}35%{rotate:0deg}}
+.ava{width:170px;height:170px;border-radius:50%;background:var(--a);font-size:100px;display:flex;align-items:center;justify-content:center}
+.phone b{font-size:52px}.phone span{color:#93a4c3;font-size:32px}
+.btns{display:flex;gap:60px;margin-top:40px}.btns i{width:100px;height:100px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:44px;background:#e11d48}.btns i.yes{background:#16a34a}
+.pulse{animation:pulse .7s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.18)}}
+.amount{font-size:80px;font-weight:700;direction:ltr}.send{background:#e11d48;border-radius:40px;padding:18px 44px;font-weight:700}
+.post{width:100%;background:#22325c;border-radius:18px;padding:30px}
+.waves{position:relative;align-self:center;display:flex}
+.waves s{position:absolute;inset:0;border:6px solid var(--a);border-radius:60px;animation:wv 1.5s ease-out infinite;opacity:0}
+@keyframes wv{from{opacity:.8;scale:1}to{opacity:0;scale:1.45}}
+.say{position:absolute;top:0;right:40px;max-width:640px;background:#fff;color:#111827;border-radius:44px;padding:28px 46px;font-size:50px;font-weight:700;line-height:1.5;z-index:4;box-shadow:0 20px 50px #000a}
+.clock{position:absolute;top:10px;left:40px;background:#111a31;border:3px solid var(--a);border-radius:30px;padding:18px 36px;font-size:56px;font-weight:700}
+.laptop{align-self:center}.laptop .scr{width:620px;height:360px;background:#061018;border:14px solid #3a4667;border-radius:24px;display:flex;align-items:center;justify-content:center;gap:9px}
+.laptop u{display:block;width:700px;height:30px;margin:0 -40px;background:#3a4667;border-radius:0 0 24px 24px}
+.eq{display:inline-block;width:12px;height:150px;border-radius:8px;background:#22d3ee;animation:eq .65s ease-in-out infinite alternate}
+@keyframes eq{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
+.node{width:400px;height:360px;background:#111a31;border:4px solid color-mix(in srgb,var(--a) 60%,transparent);border-radius:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;font-size:46px}
+.node.bad{border-color:#ff6b7a;box-shadow:0 0 70px #ff6b7a66}.wav{display:flex;gap:8px;align-items:center}
+.gear{font-size:150px;line-height:1;animation:spin 3s linear infinite}@keyframes spin{to{rotate:360deg}}
+.arrow{font-size:90px;color:var(--a)}
+.bigw{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.bigi{font-size:170px;line-height:1.2}
+.slam{font-size:160px;font-weight:700;line-height:1.35;white-space:nowrap;animation:slam .42s cubic-bezier(.3,1.5,.5,1) both;text-shadow:0 14px 40px #000a}
+@keyframes slam{from{opacity:0;scale:2.4;filter:blur(14px)}to{opacity:1;scale:1;filter:blur(0)}}
+.stamp{margin-top:10px;font-size:90px;color:#ff6b7a;border:10px solid #ff6b7a;border-radius:26px;padding:0 50px;rotate:-6deg}
+#flash{position:absolute;inset:0;background:#fff;z-index:8;pointer-events:none;opacity:0}
+</style></head><body><script src="story.js"></script><script src="motion.js"></script><script src="scene.js"></script></body></html>

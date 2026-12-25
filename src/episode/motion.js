@@ -28,7 +28,9 @@
   window.motion = {
     build(s){
       const layout = s.visual && s.visual.layout;
-      const [mood, emoji] = MOOD[layout] || ['happy','✨'];
+      let [mood, emoji] = MOOD[layout] || ['happy','✨'];
+      mood = (s.visual && s.visual.mood) || mood;
+      emoji = (s.visual && s.visual.emoji) ?? emoji;
       S = {...s, mood};
       document.documentElement.style.setProperty('--a', ACCENTS[(s.sec||0) % ACCENTS.length]);
       let html = `<div id="bot">${bot()}</div><div id="prog"><i></i></div>`;
@@ -44,6 +46,7 @@
           el.style.animationDuration = '.55s';
         });
       }
+      html += '<div id="flash"></div>';
       document.body.insertAdjacentHTML('beforeend', html);
       els = {}; for(const e of document.querySelectorAll('[id]')) els[e.id] = e;
     },
@@ -54,15 +57,33 @@
       const talk = words.some(([a,b]) => t>=a && t<b);
       const k = S.first ? back(clamp(t/.55)) : 1;   // يدخل أول القسم فقط ثم يبقى
       const hop = Math.abs(Math.sin(T*2.3))*-9;
-      els.bot.style.transform = `translate(${(1-k)*-300}px, ${hop}px) rotate(${Math.sin(T*1.7)*2.5}deg)`;
+      const V = S.visual || {};
+      const grow = V.big ? 1 + .55*back(clamp((t-.2)/.4)) : 1;     // يكبر في اللحظات المهمة
+      const jit = V.shake ? Math.sin(t*61)*14*(1-clamp(t/.9)) : 0;
+      els.bot.style.transformOrigin = '0 100%';
+      els.bot.style.transform = `translate(${(1-k)*-300 + jit}px, ${hop}px) scale(${grow}) rotate(${Math.sin(T*1.7)*2.5}deg)`;
+      // انتقال متنوع عند بداية كل مشهد: سحب يمين/يسار، اقتحام بالتقريب، صعود
+      if(!S.first && !S.overlay){
+        const q = 1-(1-clamp(t/.3))**3, kind = S.n % 4;
+        for(const el of document.querySelectorAll('.stage, .head')){
+          el.style.translate = kind===0 ? `${(1-q)*700}px 0` : kind===1 ? `${(q-1)*700}px 0` : kind===3 ? `0 ${(1-q)*420}px` : '0 0';
+          el.style.scale = kind===2 ? 1.5-.5*q : 1;
+          el.style.filter = q<1 ? `blur(${(1-q)*14}px)` : '';
+          el.style.opacity = .35 + .65*q;
+        }
+      }
+      if(jit) document.querySelector('.stage') && (document.querySelector('.stage').style.translate = `${jit}px ${jit/2}px`);
+      if(els.flash) els.flash.style.opacity = V.flash ? Math.max(0, .75*(1-t/.25)) : 0;
       const blink = (T % 3.1) < .13 ? .12 : 1, wide = S.mood==='wow' ? 1.3 : S.mood==='happy' ? .75 : 1;
       for(const e of [els.bEL, els.bER]) e.setAttribute('ry', 16*blink*wide);
       els.bMouth.setAttribute('ry', talk ? 4 + Math.abs(Math.sin(T*17))*13 : (S.mood==='wow'?11:4));
       els.bMouth.setAttribute('rx', talk ? 16 + Math.sin(T*11)*4 : (S.mood==='wow'?11:19));
-      els.bBrow.setAttribute('d', S.mood==='think' ? 'M78 70 L106 76 M134 68 L162 62' : S.mood==='warn' ? 'M78 66 L106 76 M134 76 L162 66' : '');
+      if(S.mood==='shock'){ for(const e of [els.bEL, els.bER]){ e.setAttribute('ry', 24*blink); e.setAttribute('rx', 17); } els.bMouth.setAttribute('ry', 17); els.bMouth.setAttribute('rx', 14); }
+      else for(const e of [els.bEL, els.bER]) e.setAttribute('rx', 13);
+      els.bBrow.setAttribute('d', S.mood==='think' ? 'M78 70 L106 76 M134 68 L162 62' : S.mood==='warn'||S.mood==='angry' ? 'M78 66 L106 76 M134 76 L162 66' : S.mood==='shock'||S.mood==='sad' ? 'M78 74 L106 64 M134 64 L162 74' : '');
       const g = clamp((t-.45)/.35), sw = Math.sin(T*9);
-      const armR = {wave:-140+sw*22, point:-105+Math.sin(T*4)*6, wow:-150+sw*8, warn:-160+sw*5, think:-35, happy:-30+Math.sin(T*3)*14}[S.mood]*g;
-      const armL = {wow:150-sw*8, happy:30-Math.sin(T*3)*14, think:150, warn:0, wave:12, point:8}[S.mood]*g;
+      const armR = {wave:-140+sw*22, point:-105+Math.sin(T*4)*6, wow:-150+sw*8, warn:-160+sw*5, think:-35, shock:-165+sw*4, sad:8, angry:-20, happy:-30+Math.sin(T*3)*14}[S.mood]*g;
+      const armL = {wow:150-sw*8, happy:30-Math.sin(T*3)*14, think:150, warn:0, wave:12, point:8, shock:165-sw*4, sad:-8, angry:20}[S.mood]*g;
       els.bArmR.setAttribute('transform', `rotate(${armR} 199 178)`);
       els.bArmL.setAttribute('transform', `rotate(${armL} 41 178)`);
       els.bHead.setAttribute('transform', `rotate(${(S.mood==='think'?9:0)*g + (talk?Math.sin(T*6)*3:0)} 120 150)`);
@@ -80,6 +101,7 @@
       // الملصق والانفجار: عند أول عنصر يُنطق، أو بعد بداية المشهد بقليل
       const at = Math.min(S.cues && S.cues.length ? S.cues[0] : .8, S.dur*.5);
       const p = clamp((t-at)/.45);
+      els.sticker.style.display = V.big || !els.sticker.textContent ? 'none' : '';
       els.sticker.style.transform = `scale(${p?back(p):0}) rotate(${-12+Math.sin(T*3)*9}deg)`;
       const q = clamp((t-at)/.8);
       for(let i=0;i<18;i++){
