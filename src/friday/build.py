@@ -1,0 +1,65 @@
+"""فيديو عمودي قصير «ماذا تفعل يوم الجمعة»: python3 src/friday/build.py
+يحتاج output/friday/voice.mp3 و voice.words.json."""
+import json, re, subprocess, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "src")); sys.path.insert(0, str(ROOT / "src" / "episode"))
+from common import run, duration
+import audio
+
+W = ROOT / "output" / "friday"
+FPS = 30
+SCENES = [(None, "", "يوم الجمعة", "ماذا تفعل؟", "q"),
+          ("أولا", "١", "اغتسل وتطيّب", "السواك وأحسن الثياب", "wash"),
+          ("ثانيا", "٢", "بكّر إلى المسجد", "للمبكّر أجر عظيم", "mosque"),
+          ("ثالثا", "٣", "أنصت للخطبة", "لا كلام ولا هاتف", "listen"),
+          ("رابعا", "٤", "سورة الكهف", "لا تنسَ قراءتها", "book"),
+          ("خامسا", "٥", "صلِّ على النبي", "أكثر منها اليوم", "beads"),
+          ("سادسا", "٦", "ساعة الإجابة", "ادعُ لنفسك ولأهلك", "hour"),
+          ("جمعة", "", "جمعة مباركة", "أرسلها لمن تحب", "share")]
+bare = lambda s: re.sub(r"[\u064B-\u0652\u0670]", "", s)
+
+words = json.loads((W / "voice.words.json").read_text(encoding="utf-8"))
+total = duration(W / "voice.mp3") + 1.2
+starts, scene, chunk, count = [0.0], 0, 0, 0
+for w in words:
+    w["text"] = bare(w["text"])
+    nxt = SCENES[scene + 1][0] if scene + 1 < len(SCENES) else None
+    if nxt and w["text"].startswith(nxt):
+        scene += 1; starts.append(max(0, w["start"] - .15)); chunk += 1; count = 0
+    elif count >= 5:
+        chunk += 1; count = 0
+    w["scene"], w["chunk"] = scene, chunk
+    count += 1
+    if w["text"][-1] in ".؟:" or (w["text"][-1] == "،" and count >= 3):
+        chunk += 1; count = 0
+assert len(starts) == len(SCENES), starts
+spec = [{"start": s, "num": n, "title": t, "sub": u, "icon": i} for s, (_, n, t, u, i) in zip(starts, SCENES)]
+(W / "spec.json").write_text(json.dumps({"scenes": spec, "words": words, "total": total}, ensure_ascii=False), encoding="utf-8")
+
+js = """
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
+(async()=>{const d=JSON.parse(fs.readFileSync(process.argv[1]));const out=process.argv[2];fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});
+const b=await chromium.launch();const n=Math.ceil(d.total*30);let next=0;
+async function work(){const p=await b.newPage({viewport:{width:1080,height:1920}});const err=[];p.on('pageerror',e=>err.push(e.message));
+await p.goto('file://'+process.argv[3]);await p.evaluate(()=>document.fonts.load('700 40px T'));await p.evaluate(d=>init(d.scenes,d.words,d.total),d);
+for(let i=next++;i<n;i=next++){await p.evaluate(t=>render(t),i/30);await p.screenshot({path:path.join(out,String(i).padStart(5,'0')+'.jpg'),type:'jpeg',quality:93});if(err.length)throw new Error(err.join(';'))}}
+await Promise.all([1,2,3,4].map(work));await b.close()})().catch(e=>{console.error(e);process.exit(1)});
+"""
+subprocess.run(["node", "-e", js, str(W / "spec.json"), str(W / "frames"), str(ROOT / "src/friday/scene.html")], check=True)
+
+events = []
+for i, s in enumerate(spec):
+    events.append((s["start"], "impact" if i in (0, len(spec) - 1) else "whoosh"))
+    events.append((s["start"] + .35, "pop"))
+audio.sfx_track(events, total, W / "sfx.wav")
+audio.ambience(total, W / "ambience.wav")
+fc = audio.mix_filter([1], 2, 3, 1.2, total)
+out = W / "friday.mp4"
+run(["ffmpeg", "-y", "-framerate", str(FPS), "-i", str(W / "frames" / "%05d.jpg"), "-i", str(W / "voice.mp3"),
+     "-i", str(W / "sfx.wav"), "-stream_loop", "-1", "-i", str(W / "ambience.wav"),
+     "-filter_complex", "[0:v]null[v];" + fc, "-map", "[v]", "-map", "[a]", "-t", f"{total:.3f}",
+     "-c:v", "libx264", "-preset", "slow", "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
+     "-ar", "48000", "-movflags", "+faststart", str(out)])
+print("جاهز", out, round(duration(out), 1))

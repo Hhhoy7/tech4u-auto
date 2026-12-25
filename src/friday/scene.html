@@ -1,0 +1,79 @@
+<!doctype html><html lang="ar"><head><meta charset="utf-8"><style>
+@font-face{font-family:T;src:url(../../fonts/Tajawal-Medium.ttf);font-weight:500}
+@font-face{font-family:T;src:url(../../fonts/Tajawal-Bold.ttf);font-weight:700}
+*{margin:0;padding:0;box-sizing:border-box}
+html{overflow:hidden}body{direction:rtl;position:relative;width:1080px;height:1920px;overflow:hidden;font-family:T;color:#fff;background:#06122b}
+svg{display:block;overflow:visible}
+#sky,#stars,#front,.scene,#cap,#flash,#sweep{position:absolute;inset:0}
+.scene{display:flex;flex-direction:column;align-items:center;padding-top:200px;text-align:center}
+.badge{width:170px;height:170px;border-radius:50%;background:linear-gradient(145deg,#ffe29a,#f5a524);color:#1b1030;font-weight:700;font-size:96px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 80px #f5b942aa}
+.title{font-size:130px;font-weight:700;line-height:1.35;margin-top:40px;text-shadow:0 12px 40px #000c}
+.sub{font-size:58px;color:#ffe29a;margin-top:6px}
+.icon{margin-top:50px;height:560px;display:flex;align-items:center;justify-content:center;transform:translateY(80px) scale(1.28)}
+#cap{top:1520px;bottom:auto;height:260px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 20px;padding:0 60px;font-size:68px;font-weight:700;line-height:1.4;text-align:center;text-shadow:0 4px 18px #000,0 0 6px #000}
+#cap span{display:inline-block}
+#flash{background:#fff3cf;opacity:0}
+#sweep{width:420px;background:linear-gradient(90deg,transparent,#ffe29a88,transparent);transform:skewX(-18deg)}
+#prog{position:absolute;bottom:0;right:0;height:14px;background:#f5b942}
+</style></head><body>
+<div id="sky"></div><svg id="stars" width="1080" height="1920"></svg><svg id="front" width="1080" height="1920"></svg>
+<div id="scenes"></div><div id="sweep"></div><div id="cap"></div><div id="flash"></div><div id="prog"></div>
+<script>
+const clamp=x=>Math.max(0,Math.min(1,x)), out=x=>1-(1-clamp(x))**3, back=x=>{x=clamp(x);return 1+2.7*(x-1)**3+1.7*(x-1)**2};
+const rnd=n=>{const x=Math.sin(n*91.7)*43758.5453;return x-Math.floor(x)};
+const G='#f5b942', L='#ffe29a';
+// أيقونات مرسومة، كلها دالة لزمن المشهد (بلا أشخاص)
+const star=(x,y,r,o)=>`<path transform="translate(${x} ${y}) scale(${r/20})" d="M0 -20L5 -5L20 0L5 5L0 20L-5 5L-20 0L-5 -5Z" fill="${L}" opacity="${o}"/>`;
+const ICON={
+ wash:t=>{let drops='';for(let i=0;i<14;i++){const p=(t*.9+rnd(i))%1;drops+=`<path transform="translate(${60+rnd(i+3)*300} ${40+p*420}) scale(${.8+rnd(i)*.8})" d="M0-26C16 0 16 20 0 22C-16 20-16 0 0-26Z" fill="#7dd3fc" opacity="${Math.sin(p*Math.PI)}"/>`}
+   return `<svg width="760" height="540" viewBox="0 0 760 540">${drops}<g transform="translate(520 ${250+Math.sin(t*2.4)*14}) rotate(${Math.sin(t*1.8)*4})"><rect x="-90" y="-40" width="180" height="250" rx="50" fill="#c084fc"/><rect x="-42" y="-100" width="84" height="64" rx="14" fill="${G}"/><rect x="-60" y="40" width="120" height="90" rx="20" fill="#fff" opacity=".85"/></g>${[0,1,2,3,4,5].map(i=>{const p=(t*.8+i/6)%1;return `<circle cx="${420-p*170}" cy="${150-p*80+rnd(i)*60}" r="${8+p*14}" fill="#e9d5ff" opacity="${(1-p)*.8}"/>`}).join('')}${star(680,110,30+Math.sin(t*5)*10,.9)}</svg>`},
+ mosque:t=>{const o=out((t-.3)/.8);let steps='';for(let i=0;i<6;i++){const a=clamp((t-.3-i*.28)/.2);steps+=`<ellipse cx="${380+(i%2?36:-36)}" cy="${530-i*26}" rx="${24-i*2}" ry="${12-i}" fill="${L}" opacity="${a*(1-i*.09)}"/>`}
+   return `<svg width="760" height="540" viewBox="0 0 760 540"><path d="M200 380V200Q200 40 380 20Q560 40 560 200V380Z" fill="#0f2a5c" stroke="${G}" stroke-width="14"/><path d="M250 380V215Q250 100 380 80Q510 100 510 215V380Z" fill="${L}" opacity="${.35+.65*o}"/><path d="M250 380V215Q250 100 380 80V380Z" fill="#7c4a12" transform="translate(${250*(1-(1-.75*o))} 0) scale(${1-.75*o} 1)"/><path d="M510 380V215Q510 100 380 80V380Z" fill="#8a5516" transform="translate(${510*.75*o} 0) scale(${1-.75*o} 1)"/>${steps}</svg>`},
+ listen:t=>{const s=out((t-.5)/.35);return `<svg width="760" height="540" viewBox="0 0 760 540"><g transform="translate(520 100)"><path d="M0 420V180H150V420Z" fill="#8a5516"/><path d="M-10 180Q75 60 160 180Z" fill="${G}"/><rect x="30" y="230" width="90" height="16" rx="8" fill="${L}"/><rect x="30" y="280" width="90" height="16" rx="8" fill="${L}"/></g>${[0,1,2].map(i=>{const p=(t*.9+i/3)%1;return `<path d="M${470-p*180} ${170-p*60}Q${440-p*220} 240 ${470-p*180} ${310+p*60}" stroke="${L}" stroke-width="14" fill="none" stroke-linecap="round" opacity="${1-p}"/>`}).join('')}<g transform="translate(150 260) rotate(${-10+(t>.5&&t<1.1?Math.sin(t*60)*7:0)})"><rect x="-85" y="-160" width="170" height="320" rx="34" fill="#111827" stroke="#94a3b8" stroke-width="8"/><path d="M-30 0V-20Q0-60 30-20V0L45 20H-45Z" fill="#fff"/><circle cy="34" r="12" fill="#fff"/><path d="M-110-150L${-110+220*s} ${-150+300*s}" stroke="#ff5d6c" stroke-width="26" stroke-linecap="round" opacity="${s?1:0}"/></g></svg>`},
+ book:t=>{const o=back((t-.2)/.7);let rays='';for(let i=0;i<13;i++){const a=Math.PI+i/12*Math.PI, r=200+Math.sin(t*3+i)*30;rays+=`<path d="M${380+Math.cos(a)*150} ${330+Math.sin(a)*150}L${380+Math.cos(a)*(r+70)*o} ${330+Math.sin(a)*(r+70)*o}" stroke="${L}" stroke-width="12" stroke-linecap="round" opacity="${.35+.3*Math.sin(t*4+i*2)}"/>`}
+   const line=(x,y,i)=>`<rect x="${x}" y="${y}" width="${170*out((t-.5-i*.07)/.4)}" height="10" rx="5" fill="#7c5a1e" opacity=".75"/>`;
+   return `<svg width="760" height="540" viewBox="0 0 760 540">${rays}<g transform="translate(380 370) scale(${o}) translate(-380 -370)"><path d="M130 250Q260 200 380 260Q500 200 630 250V450Q500 410 380 470Q260 410 130 450Z" fill="#fdf6e3" stroke="${G}" stroke-width="14"/><path d="M380 260V470" stroke="${G}" stroke-width="10"/>${[0,1,2,3].map(i=>line(165,285+i*34,i)+line(425,285+i*34,i+4)).join('')}</g></svg>`},
+ beads:t=>{let b='';for(let i=0;i<26;i++){const a=i/26*Math.PI*2+t*.7, on=Math.floor(t*6)%26===i, k=out(t*1.6-i*.04);b+=`<circle cx="${380+Math.cos(a)*220*k}" cy="${240+Math.sin(a)*190*k}" r="${on?36:26}" fill="${on?L:'#2dd4bf'}" stroke="#fff" stroke-opacity=".35" stroke-width="4"/>`}
+   return `<svg width="760" height="540" viewBox="0 0 760 540">${b}<path d="M380 430v70" stroke="${G}" stroke-width="14"/><path d="M350 490h60l14 60h-88Z" fill="${G}" transform="rotate(${Math.sin(t*3)*9} 380 440)"/><text x="380" y="225" font-size="66" fill="${L}" text-anchor="middle" font-family="T" font-weight="700">اللهم صلِّ</text><text x="380" y="300" font-size="58" fill="#fff" text-anchor="middle" font-family="T" font-weight="700">على محمد</text></svg>`},
+ hour:t=>{const p=clamp(t/4);return `<svg width="760" height="540" viewBox="0 0 760 540"><g transform="translate(380 270)">${[0,1,2].map(i=>{const q=(t*.6+i/3)%1;return `<circle r="${170+q*200}" fill="none" stroke="${L}" stroke-width="6" opacity="${(1-q)*.6}"/>`}).join('')}<path d="M-130-220H130C130-90 30-40 30 0C30 40 130 90 130 220H-130C-130 90-30 40-30 0C-30-40-130-90-130-220Z" fill="#ffffff18" stroke="#fff" stroke-width="12"/><path d="M${-95+60*p} ${-150+110*p}H${95-60*p}L0-8Z" fill="${G}"/><path d="M-105 205H105L0 ${185-120*p}Z" fill="${G}"/><path d="M0-6V190" stroke="${G}" stroke-width="7" stroke-dasharray="14 12" stroke-dashoffset="${-t*90}"/><rect x="-160" y="-255" width="320" height="36" rx="18" fill="${G}"/><rect x="-160" y="220" width="320" height="36" rx="18" fill="${G}"/></g></svg>`},
+ q:t=>`<svg width="760" height="540" viewBox="0 0 760 540"><g transform="translate(380 260) scale(${back((t-.1)/.6)*(1+Math.sin(t*4)*.03)})"><circle r="220" fill="none" stroke="${G}" stroke-width="16" stroke-dasharray="40 30" transform="rotate(${t*30})"/><text y="90" font-size="270" fill="${L}" text-anchor="middle" font-family="T" font-weight="700">؟</text></g>${[[80,90],[690,120],[110,440],[660,430]].map(([x,y],i)=>star(x,y,28+Math.sin(t*5+i)*14,.9)).join('')}</svg>`,
+ share:t=>`<svg width="760" height="540" viewBox="0 0 760 540">${[0,1,2,3,4,5,6,7].map(i=>{const p=(t*.5+i/8)%1,a=i/8*Math.PI*2;return star(380+Math.cos(a)*(80+p*290),260+Math.sin(a)*(80+p*220),18+p*22,1-p)}).join('')}<g transform="translate(380 260) scale(${back((t-.2)/.6)*(1+Math.sin(t*6)*.04)})"><circle r="170" fill="${G}"/><path d="M-90 10L90-80L40 95L5 30Z" fill="#1b1030"/><path d="M5 30L90-80L-20 15" fill="#4c2a70"/></g></svg>`,
+};
+let S, W, els=[];
+window.init=(scenes,words,total)=>{
+  S=scenes; W=words; window.total=total;
+  document.getElementById('scenes').innerHTML=S.map(s=>`<div class="scene">${s.num?`<div class="badge">${s.num}</div>`:'<div style="height:170px"></div>'}<div class="title">${s.title}</div><div class="sub">${s.sub||''}</div><div class="icon"></div></div>`).join('');
+  els=[...document.querySelectorAll('.scene')];
+};
+const SKY=[['#0b1742','#5b2a86'],['#062a4f','#0e7490'],['#1b1246','#7c3aed'],['#2a0f3d','#b83280'],['#05303a','#0f766e'],['#0a1f4d','#1d4ed8'],['#2b1606','#b45309'],['#10123a','#c2410c']];
+window.render=t=>{
+  let n=0; while(n+1<S.length && S[n+1].start<=t) n++;
+  const s=S[n], u=t-s.start, c=SKY[n%SKY.length];
+  document.getElementById('sky').style.background=`radial-gradient(1200px 1100px at 50% ${38+Math.sin(t*.6)*5}%,${c[1]},${c[0]} 75%)`;
+  let st=''; for(let i=0;i<70;i++){const y=(rnd(i+7)*1500 + 1500 - (t*(8+rnd(i)*22))%1500)%1500; st+=star(rnd(i)*1080,y,6+rnd(i+1)*12,.25+.6*Math.abs(Math.sin(t*(1+rnd(i+2)*3)+i)))}
+  document.getElementById('stars').innerHTML=st;
+  // هلال وفوانيس ومسجد
+  const rise=(1-out(t/1.2))*420;
+  const lamp=(x,len,ph,d)=>{const dy=-500*(1-back((t-d)/.9)); return `<g transform="translate(${x} ${dy}) rotate(${Math.sin(t*1.7+ph)*7})"><path d="M0 0V${len}" stroke="${G}" stroke-width="5"/><g transform="translate(0 ${len})"><circle cy="52" r="${85+Math.sin(t*5+ph)*10}" fill="${L}" opacity=".13"/><path d="M-30 0H30L48 34L34 96H-34L-48 34Z" fill="${G}"/><path d="M-20 36H20L14 82H-14Z" fill="#fff6cf"/><path d="M-24 0Q0-30 24 0" fill="${G}"/></g></g>`};
+  const dome=(x,y,r,f)=>`<path d="M${x-r} ${y}C${x-r*1.15} ${y-r} ${x-r*.2} ${y-r*1.05} ${x} ${y-r*1.5}C${x+r*.2} ${y-r*1.05} ${x+r*1.15} ${y-r} ${x+r} ${y}Z" fill="${f}"/>`;
+  const tower=x=>`<rect x="${x-26}" y="1590" width="52" height="340" fill="#040a1c"/><rect x="${x-40}" y="1660" width="80" height="18" fill="#040a1c"/>${dome(x,1592,32,'#040a1c')}<circle cx="${x}" cy="1532" r="7" fill="${G}"/>`;
+  document.getElementById('front').innerHTML=
+    `<g transform="translate(160 ${170+Math.sin(t)*8})"><path d="M20-62A66 66 0 1 0 62 40A52 52 0 1 1 20-62Z" fill="${L}"/></g>`+lamp(965,190,0,.1)+lamp(875,90,2,.35)+
+    `<g transform="translate(0 ${rise})" opacity=".95">${tower(95)}${tower(985)}${dome(540,1790,190,'#040a1c')}${dome(285,1830,100,'#040a1c')}${dome(795,1830,100,'#040a1c')}<rect x="0" y="1785" width="1080" height="160" fill="#040a1c"/>${[200,330,460,590,720,850].map((x,i)=>`<path d="M${x} 1900v-50q20-36 40 0v50Z" fill="${L}" opacity="${.55+.3*Math.sin(t*3+i)}"/>`).join('')}</g>`;
+  // المشهد: دخول متنوع ثم تقريب بطيء
+  els.forEach((e,i)=>{e.style.display=i===n?'':'none'});
+  const e=els[n], k=out(u/.45), kind=n%3;
+  e.style.transform= kind===0?`scale(${1.35-.35*k+u*.008})`:kind===1?`translateX(${(1-k)*-700}px) scale(${1+u*.008})`:`translateY(${(1-k)*600}px) scale(${1+u*.008})`;
+  e.style.opacity=.3+.7*k; e.style.filter=k<1?`blur(${(1-k)*16}px)`:'';
+  const b=e.querySelector('.badge'); if(b) b.style.transform=`scale(${back((u-.1)/.5)}) rotate(${(1-out((u-.1)/.6))*-180}deg)`;
+  e.querySelector('.title').style.transform=`scale(${.4+.6*back((u-.18)/.45)})`;
+  e.querySelector('.sub').style.transform=`translateY(${(1-out((u-.45)/.4))*60}px)`; e.querySelector('.sub').style.opacity=out((u-.45)/.4);
+  e.querySelector('.icon').innerHTML=ICON[s.icon](u);
+  document.getElementById('flash').style.opacity= n? Math.max(0,.6*(1-u/.22)):0;
+  const sw=document.getElementById('sweep'); sw.style.right='auto'; sw.style.left=(n&&u<.6? -500+u/.6*1800 : -900)+'px';
+  // الترجمة: الكلمة المنطوقة تتوهج
+  let g=W.filter(w=>w.scene===n), chunk=g[0]?g[0].chunk:0; for(const w of g) if(w.start<=t+.05) chunk=w.chunk;
+  document.getElementById('cap').innerHTML=g.filter(w=>w.chunk===chunk).map(w=>{const on=t>=w.start-.03&&t<w.end+.06; return `<span style="color:${on?G:'#fff'};transform:scale(${on?1.14:1})">${w.text}</span>`}).join('');
+  document.getElementById('prog').style.width=100*t/window.total+'%';
+};
+</script></body></html>
