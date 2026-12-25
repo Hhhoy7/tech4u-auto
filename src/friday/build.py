@@ -32,7 +32,7 @@ for w in words:
         chunk += 1; count = 0
     w["scene"], w["chunk"] = scene, chunk
     count += 1
-    if w["text"][-1] in ".؟:" or (w["text"][-1] == "،" and count >= 3):
+    if w["text"][-1] in ".؟:!" or (w["text"][-1] == "،" and count >= 3):
         chunk += 1; count = 0
 assert len(starts) == len(SCENES), starts
 spec = [{"start": s, "num": n, "title": t, "sub": u, "icon": i} for s, (_, n, t, u, i) in zip(starts, SCENES)]
