@@ -211,7 +211,7 @@ def main():
     for i, s in enumerate(scenes):
         media = clips[s["n"]] is not None
         spec.append({**s, "fps": FPS, "overlay": media, "wipe": s["first"] and i > 0, "total": length,
-                     "visual": vis.get(s["n"]), "cues": [] if media else cues(s, vis.get(s["n"]))})
+                     "visual": vis.get(s["n"]), "cues": [] if media or (vis.get(s["n"]) or {}).get("early") else cues(s, vis.get(s["n"]))})
     (work / "scenes.json").write_text(json.dumps(spec, ensure_ascii=False), encoding="utf-8")
     subprocess.run(["node", str(HERE / "render.js"), str(work / "scenes.json"), str(work / "frames")], check=True)
 

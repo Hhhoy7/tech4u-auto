@@ -20,7 +20,7 @@
 19: {layout: big, lines: ["3 علامات", "للخطر"], icon: "🚨", mood: warn, big: true, flash: true}
 20: {layout: big, lines: ["الآن!", "حالاً!", "فوراً!"], icon: "⏰", mood: shock, shake: true, step: 0.7}
 21: {layout: act, cast: [[scammer, sly]], bubble: "🤫 لا تخبر أحداً", mood: think}
-22: {layout: cards, cols: 3, items: [["💸 حوالة سريعة", "صعبة الاسترجاع"], ["🪙 عملات رقمية", "صعبة الاسترجاع"], ["🎁 بطاقات هدايا", "صعبة الاسترجاع"]], mood: warn}
+22: {layout: cards, early: true, cols: 3, items: [["💸 حوالة سريعة", "صعبة الاسترجاع"], ["🪙 عملات رقمية", "صعبة الاسترجاع"], ["🎁 بطاقات هدايا", "صعبة الاسترجاع"]], mood: warn}
 23: {layout: big, lines: ["لا تثق", "بالصوت"], icon: "🛑", mood: warn, big: true, flash: true}
 24: {layout: flow, items: ["أغلق الخط", "اتصل بالرقم الذي تعرفه"], lit: -1, mood: point}
 25: {layout: act, cast: [[dad, calm], [you, calm]], prop: phone, bubble: "هل هو عندكم؟", mood: point}

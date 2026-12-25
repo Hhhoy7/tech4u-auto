@@ -5,7 +5,7 @@
   const MOOD = {question:['think','❓'], notice:['warn','⚠️'], compare:['wow','👀'], rtl:['think','👀'], intro:['wave','🚀'],
     end:['wave','🔔'], chat:['point','💬'], search:['point','🔎'], list:['happy','✅'], cards:['wow','✨'], flow:['point','🎯'],
     upload:['point','📂'], cite:['think','📌'], folders:['happy','🗂️'], slides:['wow','🎬'], canvas:['happy','🎨'],
-    wave:['happy','🎙️'], rename:['wow','🔁'], calendar:['warn','⏰']};
+    wave:['happy','🎙️'], act:['happy',''], call:['warn',''], clone:['wow',''], big:['wow',''], rename:['wow','🔁'], calendar:['warn','⏰']};
   const clamp = x => Math.max(0, Math.min(1, x));
   const back = x => 1 + 2.7*(x-1)**3 + 1.7*(x-1)**2;          // تجاوز خفيف ثم استقرار
   const rnd = n => { const x = Math.sin(n*127.1)*43758.5453; return x - Math.floor(x); };
