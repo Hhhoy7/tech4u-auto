@@ -36,7 +36,7 @@ const ICON={
  fine:t=>{const v=Math.round(100000*out((t-.2)/1.3));return svg([0,1,2,3,4,5,6,7].map(i=>{const p=(t*.6+rnd(i))%1;return `<g transform="translate(${80+rnd(i+5)*600} ${-40+p*600})"><circle r="${22+rnd(i)*14}" fill="${G}" opacity="${.5*Math.sin(p*Math.PI)}"/></g>`}).join('')+`<text x="380" y="260" font-size="160" fill="${L}" text-anchor="middle" font-family="T" font-weight="700" direction="ltr">€${v.toLocaleString('en-US')}</text>`+tx(380,95,70,'تصل إلى')+tx(380,380,64,'عن كل يوم مخالفة'))},
  meta:t=>svg(glasses(380,220,.85,t,true)+tx(380,440,70,'«سنستأنف القرار»',L,out((t-.5)/.4))),
  doubt:t=>svg(`<g transform="translate(380 230) scale(${back(t/.5)})"><circle r="70" fill="#fff" opacity="${.5+.5*Math.sin(t*5)}"/><circle r="${110+30*Math.sin(t*5)}" fill="none" stroke="#fff" stroke-width="6" opacity=".4"/></g>`+tx(380,465,90,'هل يكفي؟',L)),
- ask:t=>{const b=(y,c,v,i)=>`<g transform="translate(380 ${y}) scale(${back((t-.2-i*.3)/.5)*(1+Math.sin(t*6+i*Math.PI)*.05)})"><rect x="-290" y="-75" width="580" height="150" rx="75" fill="${c}"/>${tx(0,24,58,v)}</g>`;return svg(b(120,'#e11d48','امنعوها 🚫',0)+b(310,'#2563eb','العيب في المستخدم 👤',1)+tx(380,500,70,'👇 اكتب رأيك',L))},
+ ask:t=>{const b=(y,c,v,i)=>`<g transform="translate(380 ${y}) scale(${back((t-.2-i*.3)/.5)*(1+Math.sin(t*6+i*Math.PI)*.05)})"><rect x="-290" y="-75" width="580" height="150" rx="75" fill="${c}"/>${tx(0,24,58,v)}</g>`;return svg(b(120,'#e11d48','امنعوها',0)+b(310,'#2563eb','العيب في المستخدم',1)+tx(380,500,70,'👇 اكتب رأيك',L))},
 };
 let S, W, els=[];
 window.init=(scenes,words,total)=>{
