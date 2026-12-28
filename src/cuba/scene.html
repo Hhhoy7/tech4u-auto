@@ -1,0 +1,102 @@
+<!doctype html><html lang="ar"><head><meta charset="utf-8"><style>
+@font-face{font-family:T;src:url(../../fonts/Tajawal-Medium.ttf);font-weight:500}
+@font-face{font-family:T;src:url(../../fonts/Tajawal-Bold.ttf);font-weight:700}
+*{margin:0;padding:0;box-sizing:border-box}
+html{overflow:hidden}body{direction:rtl;position:relative;width:1080px;height:1920px;overflow:hidden;font-family:T;color:#fff;background:#05080f}
+#photos,#photos img,#shade,#draw,#flash,#frame{position:absolute;inset:0}
+#photos img{width:1080px;height:1920px;object-fit:cover;display:none;will-change:transform}
+#photos{z-index:0}
+#shade{background:linear-gradient(#000b 0,#0000 24%,#0000 58%,#000e 82%)}
+svg{display:block;overflow:visible}
+#top{position:absolute;top:60px;left:40px;right:40px;display:flex;justify-content:space-between;align-items:center}
+#live{background:#e11d48;border-radius:18px;padding:6px 34px;font-size:52px;font-weight:700}
+#date{background:#000a;border-radius:18px;padding:10px 28px;font-size:36px}
+#note{position:absolute;top:170px;right:40px;background:#000a;border-radius:12px;padding:4px 20px;font-size:32px;color:#e5e7eb}
+#cap{position:absolute;top:1500px;left:0;right:0;height:300px;display:flex;align-items:center;justify-content:center;align-content:center;flex-wrap:wrap;gap:0 28px;padding:0 60px;font-size:72px;font-weight:700;line-height:1.4;text-align:center;text-shadow:0 4px 18px #000,0 0 8px #000}
+#cap span{display:inline-block}
+#flash{background:#fff;opacity:0}
+#prog{position:absolute;bottom:0;right:0;height:14px;background:#f5b942}
+</style></head><body>
+<div id="photos"></div><div id="shade"></div><svg id="draw" width="1080" height="1920"></svg>
+<div id="top"><div id="live">عاجل</div><div id="date">28 ديسمبر 2026 · حتى الآن</div></div><div id="note"></div>
+<div id="cap"></div><svg id="frame" width="1080" height="1920"></svg><div id="flash"></div><div id="prog"></div>
+<script>
+const clamp=x=>Math.max(0,Math.min(1,x)), out=x=>1-(1-clamp(x))**3, back=x=>{x=clamp(x);return 1+2.7*(x-1)**3+1.7*(x-1)**2};
+const G='#f5b942',RED='#e11d48';
+const tx=(x,y,s,v,c='#fff',extra='')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${c}" text-anchor="middle" font-family="T" font-weight="700" direction="rtl" ${extra}>${v}</text>`;
+const sh='style="paint-order:stroke;stroke:#000c;stroke-width:14px;stroke-linejoin:round"';
+const pop=(x,y,k,body,rot=0)=>k<=0?'':`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${back(k)})">${body}</g>`;
+const plate=(w,h,c,v,s,tc='#fff')=>`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="26" fill="${c}"/>${tx(0,s*.34,s,v,tc)}`;
+const head=(v,k,y=360,s=110)=>pop(540,y,k,tx(0,0,s,v,'#fff',sh));
+const low=(v,k,c=RED,y=1330)=>pop(540,y,k,plate(Math.min(980,v.length*40+120),130,c,v,66));
+const stamp=(v,k,y,c=RED,rot=-8,w=640)=>k<=0?'':`<g transform="translate(540 ${y}) rotate(${rot}) scale(${2.2-1.2*out(k)})" opacity="${out(k)}"><rect x="${-w/2}" y="-90" width="${w}" height="180" rx="20" fill="#0008" stroke="${c}" stroke-width="16"/>${tx(0,30,88,v,c)}</g>`;
+const drone=(x,y,k,c='#fff')=>pop(x,y,k,`<g fill="${c}"><path d="M0-52L12-8 92 22 92 38 8 20 6 46 30 60 30 70 0 62-30 70-30 60-6 46-8 20-92 38-92 22-12-8Z"/></g>`);
+const bomb=(x,y,k)=>pop(x,y,k,`<path d="M-9-20L9-20 12 14 0 34-12 14ZM-16-34L16-34 9-20-9-20Z" fill="${G}"/>`);
+const card=(k,y,lines,c='#0b1220ee',bc='#3b82f6')=>pop(540,y,k,`<rect x="-470" y="-70" width="940" height="${lines.length*110+60}" rx="36" fill="${c}" stroke="${bc}" stroke-width="7"/>`+lines.map((l,i)=>tx(0,30+i*110,66,l)).join(''));
+let M;
+const map=(id,u,x=40,y=480)=>{const m=M[id];return `<rect width="1080" height="1920" fill="#071a33"/><g transform="translate(${x} ${y})">`+m.paths.map(p=>`<path d="${p.d}" fill="${p.hot?(p.name==='Cuba'?'#e11d48':'#f59e0b'):'#24476e'}" stroke="#7fb3ee" stroke-width="1.5" opacity="${p.hot?.8+.2*Math.sin(u*5):1}"/>`).join('')+'</g>'};
+const pin=(id,name,k,dy=-36,x=40,y=480,c=G)=>{const p=M[id].pins[name];return pop(x+p[0],y+p[1],k,`<circle r="18" fill="${c}" stroke="#fff" stroke-width="6"/>${tx(0,dy,48,name,'#fff',sh)}`)};
+const DRAW={
+ title:u=>stamp('أمريكا تضرب كوبا!',u/.35,620,'#ff4d67',-5,900),
+ planes:u=>head('طائرات F-35',u/.4)+low('تحركت ليلاً',(u-.5)/.4,'#1d4ed8'),
+ target:u=>{const r=120+80*(1-out(u/.8));return `<g transform="translate(540 1000) rotate(${u*40})" fill="none" stroke="#ff4d67" stroke-width="12" opacity="${out(u/.3)}"><circle r="${r}"/><circle r="${r*.35}"/><path d="M0 ${-r-60}V${-r+40}M0 ${r-40}V${r+60}M${-r-60} 0H${-r+40}M${r-40} 0H${r+60}"/></g>`+low('ميناء هافانا',(u-.3)/.4)},
+ ask:u=>pop(540,900,u/.45,tx(0,130,420,'؟',G,sh))+head('هل كانت خطراً؟',(u-.3)/.4),
+ tease:u=>stamp('ابقَ للآخر ⏳',u/.35,900,G,-4,760),
+ date:u=>pop(540,860,u/.4,`<rect x="-240" y="-240" width="480" height="460" rx="40" fill="#fff"/><rect x="-240" y="-240" width="480" height="130" rx="40" fill="${RED}"/>${tx(0,-150,64,'ديسمبر 2026')}${tx(0,100,220,'28','#111827')}${tx(0,185,56,'فجر الاثنين','#111827')}`),
+ clock:u=>pop(540,860,u/.4,`<circle r="250" fill="#0b1220ee" stroke="#fff" stroke-width="14"/>${[...Array(12)].map((_,i)=>`<rect x="-5" y="-225" width="10" height="34" fill="#fff" transform="rotate(${i*30})"/>`).join('')}<path d="M0 0L0-170" stroke="${G}" stroke-width="16" stroke-linecap="round" transform="rotate(${-360*(1-out(u/1.1))})"/><path d="M0 0L0-115" stroke="#fff" stroke-width="22" stroke-linecap="round" transform="rotate(${60*out(u/1.1)})"/><circle r="20" fill="${RED}"/>`)+low('2:00 بتوقيت واشنطن',(u-.5)/.4),
+ trump:u=>head('البيت الأبيض',u/.4)+low('الرئيس ترامب يعلن الضربة',(u-.4)/.4),
+ destroyed:u=>stamp('منشأة عسكرية',(u-.2)/.35,800,'#ff4d67',-7)+stamp('حوض بحري',(u-1)/.35,1060,'#ff4d67',5)+low('حسب قول ترامب',(u-.3)/.4,'#374151'),
+ bombs:u=>pop(540,620,u/.4,tx(0,0,300,Math.round(32*out(u/1.4)),G,sh)+tx(0,110,76,'قنبلة موجّهة','#fff',sh))+[...Array(32)].map((_,i)=>bomb(150+(i%8)*112,900+Math.floor(i/8)*110,(u-.2-i*.035)/.3)).join('')+low('حسب قول ترامب',(u-.6)/.4,'#374151'),
+ officials:u=>head('البنتاغون',u/.4)+low('مسؤولون أمريكيون',(u-.3)/.4,'#1d4ed8'),
+ stores:u=>`<rect y="480" width="1080" height="820" fill="#0009" opacity="${out(u/.3)}"/>`+[0,1,2,3].map(i=>{const x=300+(i%2)*480,y=700+Math.floor(i/2)*380;return pop(x,y,(u-i*.2)/.4,`<path d="M-180 130V-60L0-150 180-60V130Z" fill="#334155" stroke="#fff" stroke-width="7"/>`)+drone(x,y+30,(u-.5-i*.2)/.4,G)}).join('')+low('4 مخازن للمسيّرات',(u-.9)/.4),
+ says:u=>head('البيت الأبيض يقول',u/.4,420,100)+card((u-.4)/.4,1000,['المسيّرات القريبة','خطر واضح']),
+ near:u=>{const a=M.near.pins['هافانا'],b=M.near.pins['كي ويست'],k=out(u/1);return map('near',u)+`<path d="M${40+a[0]} ${480+a[1]}L${40+a[0]+(b[0]-a[0])*k} ${480+a[1]+(b[1]-a[1])*k}" stroke="${G}" stroke-width="10" stroke-dasharray="24 16"/>`+pin('near','هافانا',u/.4,84)+pin('near','كي ويست',(u-.6)/.4)+head('90 ميلاً فقط',(u-.7)/.4,420)+low('نحو 145 كيلومتراً',(u-1)/.4,'#1d4ed8')},
+ threat:u=>{const a=M.near.pins['هافانا'];return map('near',u)+[0,1,2].map(i=>{const g=u*1.6+i*2.09;return drone(40+a[0]+Math.cos(g)*150,480+a[1]+Math.sin(g)*90,(u-i*.1)/.3)}).join('')+stamp('خطر واضح؟',(u-.3)/.35,420,G,-5)+low('بحسب البيت الأبيض',(u-.5)/.4,'#374151')},
+ ap:u=>card(u/.4,560,['وكالة أسوشيتد برس'],'#111827ee','#fff')+pop(540+Math.sin(u*2)*140,950+Math.cos(u*2)*60,(u-.2)/.4,`<circle r="160" fill="#ffffff22" stroke="${G}" stroke-width="26"/><path d="M115 115L230 230" stroke="${G}" stroke-width="42" stroke-linecap="round"/>`),
+ doubt:u=>stamp('غير واضح!',(u-.2)/.35,640,G,-6)+card((u-.5)/.4,950,['هل يوجد برنامج','مسيّرات أصلاً؟']),
+ cubapres:u=>head('كوبا تردّ',u/.4)+low('الرئيس الكوبي',(u-.3)/.4,'#1d4ed8'),
+ quote:u=>card(u/.35,780,['«لم نملك ولم نطوّر','أسلحة هجومية','ضد أمريكا»'],'#0b1220ee',G)+low('الرئيس الكوبي دياز كانيل',(u-.6)/.4,'#1d4ed8'),
+ injured:u=>pop(540,780,u/.4,tx(0,80,420,'1','#ff4d67',sh)+tx(0,220,90,'مصاب واحد','#fff',sh))+low('حسب الرئيس الكوبي',(u-.4)/.4,'#374151'),
+ unjust:u=>stamp('غير مبرّرة',(u-.2)/.35,900,'#ff4d67',-9)+low('موقف هافانا',(u-.4)/.4,'#1d4ed8'),
+ ready:u=>head('أعلى جاهزية',u/.4)+[...Array(6)].map((_,i)=>pop(540,1190-i*110,(u-.2-i*.15)/.3,`<rect x="-260" y="-45" width="520" height="90" rx="18" fill="${['#22c55e','#84cc16','#eab308','#f59e0b','#f97316','#ef4444'][i]}"/>`)).join(''),
+ flights:u=>head('الرحلات الأمريكية',u/.4)+stamp('متوقفة لساعات',(u-.5)/.35,900,'#ff4d67',-7,760),
+ congress:u=>head('الكونغرس',u/.4)+low('غضب في واشنطن',(u-.3)/.4),
+ approval:u=>card(u/.35,820,['أين موافقتنا','على الحرب؟'],'#0b1220ee',RED)+low('أعضاء في الكونغرس',(u-.4)/.4,'#1d4ed8'),
+ world:u=>map('world',u,0,520)+head('العالم يعترض',u/.4,400)+['روسيا','الصين','فرنسا'].map((n,i)=>pop(820-i*280,1300,(u-.4-i*.5)/.4,plate(240,110,'#b45309',n,62))).join(''),
+ florida:u=>map('near',u)+pin('near','فلوريدا',u/.4)+head('نواب من فلوريدا',(u-.2)/.4,420,96)+stamp('يؤيّدون ✓',(u-.6)/.35,1330,'#22c55e',-5),
+ background:u=>head('الخلفية',u/.4)+low('توتر منذ شهور',(u-.3)/.4,'#1d4ed8'),
+ blockade:u=>{const a=M.near.pins['هافانا'];return map('near',u)+`<ellipse cx="${40+a[0]+190}" cy="${480+a[1]+100}" rx="${430*out(u/.8)}" ry="${230*out(u/.8)}" fill="none" stroke="#ff4d67" stroke-width="14" stroke-dasharray="40 22" stroke-dashoffset="${-u*60}"/>`+pop(540,420,u/.4,`<rect x="-70" y="-90" width="140" height="180" rx="24" fill="#111827" stroke="${G}" stroke-width="9"/><path d="M-70-35H70M-70 35H70" stroke="${G}" stroke-width="9"/>`)+low('حصار على الوقود',(u-.4)/.4)},
+ blackout:u=>`<rect width="1080" height="1920" fill="#000" opacity="${u<1.2&&Math.sin(u*31)>.3?.55:.1}"/>`+head('أزمة كهرباء',u/.4)+pop(540,900,(u-.3)/.4,`<path d="M20-150L-80 30H-5L-35 160 90-40H10Z" fill="${G}" stroke="#000" stroke-width="10"/>`),
+ warn:u=>head('ترامب يحذّر',u/.4)+stamp('أي ردّ = ضربة أقوى',(u-.4)/.35,900,'#ff4d67',-6,900),
+ vote:u=>head('برأيك؟',u/.4,420,150)+[['دفاع عن النفس','#1d4ed8',800],['اعتداء',RED,1030]].map((b,i)=>pop(540,b[2],(u-.4-i*.4)/.4,plate(760,180,b[1],b[0],84))).join('')+pop(540,1300+Math.sin(u*6)*14,(u-1.4)/.4,tx(0,0,72,'👇 اكتب رأيك',G,sh)),
+};
+let S,W,imgs={},order=[];
+window.init=(shots,words,total,maps,photos)=>{
+  S=shots;W=words;M=maps;window.total=total;
+  const box=document.getElementById('photos');
+  for(const [k,src] of Object.entries(photos)){const i=new Image();i.src=src;box.appendChild(i);imgs[k]=i}
+  return Promise.all(Object.values(imgs).map(i=>i.decode()));
+};
+window.render=t=>{
+  let n=0;while(n+1<S.length&&S[n+1].start<=t)n++;
+  const s=S[n],u=t-s.start,prev=n?S[n-1]:null;
+  for(const i of Object.values(imgs)){i.style.display='none';i.style.opacity=1}
+  const show=(sh_,age,z,op)=>{const i=imgs[sh_.photo];if(!i)return;const d=sh_.n%4,p=Math.min(age,9);
+    const sc=d===1?1.28-.022*p:1.08+.022*p, dx=d===2?-60+14*p:d===3?60-14*p:0, dy=d===0?-p*5:0;
+    i.style.display='block';i.style.zIndex=z;i.style.opacity=op;i.style.transform=`translate(${dx}px,${dy}px) scale(${sc})`};
+  if(prev&&u<.28&&prev.photo!==s.photo)show(prev,t-prev.start,1,1);
+  show(s,u,2,prev&&prev.photo!==s.photo?out(u/.28):1);
+  const slide=n&&s.photo!==prev.photo&&n%3===1&&u<.28?(1-out(u/.28))*1080:0;
+  if(imgs[s.photo]&&slide)imgs[s.photo].style.transform+=` translateX(${slide}px)`;
+  document.getElementById('draw').innerHTML=DRAW[s.fx](u);
+  document.getElementById('note').textContent=s.note;document.getElementById('note').style.display=s.note?'':'none';
+  document.getElementById('flash').style.opacity=n&&n%2===0?Math.max(0,.55*(1-u/.18)):0;
+  const al=n===0||s.fx==='target'||s.fx==='warn'?.3+.35*Math.abs(Math.sin(t*7)):0;
+  document.getElementById('frame').innerHTML=`<rect x="14" y="14" width="1052" height="1892" rx="40" fill="none" stroke="#ff2d46" stroke-width="24" opacity="${al}"/>`;
+  document.getElementById('live').style.opacity=.75+.25*Math.sin(t*6);
+  if((n===0&&u<.6)||(s.fx==='target'&&u>.6&&u<1))document.getElementById('draw').setAttribute('transform',`translate(${Math.sin(t*70)*14} 0)`);else document.getElementById('draw').removeAttribute('transform');
+  let chunk=W.length?W[0].chunk:0;for(const w of W)if(w.start<=t+.05)chunk=w.chunk;
+  document.getElementById('cap').innerHTML=W.filter(w=>w.chunk===chunk).map(w=>{const on=t>=w.start-.03&&t<w.end+.06;return `<span style="color:${on?G:'#fff'};transform:scale(${on?1.14:1})">${w.text}</span>`}).join('');
+  document.getElementById('prog').style.width=100*t/window.total+'%';
+};
+</script></body></html>
