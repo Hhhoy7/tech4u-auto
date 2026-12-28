@@ -1,0 +1,89 @@
+<!doctype html><html lang="ar"><head><meta charset="utf-8"><style>
+@font-face{font-family:T;src:url(../../fonts/Tajawal-Medium.ttf);font-weight:500}
+@font-face{font-family:T;src:url(../../fonts/Tajawal-Bold.ttf);font-weight:700}
+*{margin:0;padding:0;box-sizing:border-box}
+html{overflow:hidden}body{direction:rtl;position:relative;width:1080px;height:1920px;overflow:hidden;font-family:T;color:#fff;background:#0a0f1c}
+#bg,#fx,#frame{position:absolute;inset:0}
+#tag{position:absolute;top:56px;left:0;right:0;text-align:center}
+#tag span{display:inline-block;background:#1f2a44;border-radius:60px;padding:8px 40px;font-size:42px;color:#9fb3d9}
+#title{position:absolute;top:165px;left:40px;right:40px;text-align:center;font-size:100px;font-weight:700;line-height:1.3;text-shadow:0 8px 30px #000}
+#sub{position:absolute;top:312px;left:40px;right:40px;text-align:center;font-size:50px;color:#ffd76a}
+#chat{position:absolute;top:410px;left:50px;width:980px;height:1060px;background:#111a2e;border:3px solid #26344f;border-radius:48px;overflow:hidden}
+#head{height:120px;background:#18233b;display:flex;align-items:center;gap:22px;padding:0 36px;font-size:46px;font-weight:700}
+#head i{width:22px;height:22px;border-radius:50%;background:#22c55e}
+#list{position:absolute;top:120px;bottom:0;left:0;right:0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;padding:0 30px 24px}
+.m{flex:none;overflow:hidden}.row{display:flex;gap:18px;align-items:flex-end;padding-top:24px}
+.m.you .row{justify-content:flex-start}.m.bot .row{flex-direction:row-reverse;justify-content:flex-start}
+.b{max-width:740px;border-radius:38px;padding:18px 34px;font-size:52px;line-height:1.45;font-weight:500;background:#26344f}
+.m.you .b{background:#2563eb;border-bottom-right-radius:10px}.m.bot .b{border-bottom-left-radius:10px}
+.who{font-size:32px;color:#ffd76a;font-weight:700}
+.av{flex:none;width:92px;height:92px}
+.m.sys .row{justify-content:center}.m.sys .b{font-size:42px;background:#0b1220;border:3px solid #3a4a6b;color:#c7d4ee;text-align:center}
+.m.alert .row{justify-content:center}.m.alert .b{background:#7f1d1d;border:4px solid #ef4444;font-weight:700;text-align:center}
+#cap{position:absolute;top:1515px;left:0;right:0;height:260px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 20px;padding:0 60px;font-size:68px;font-weight:700;line-height:1.4;text-align:center;text-shadow:0 4px 18px #000}
+#cap span{display:inline-block}
+#vote{position:absolute;top:640px;left:120px;right:120px;display:none;flex-direction:column;gap:50px}
+#vote div{border-radius:90px;font-size:90px;font-weight:700;text-align:center;padding:36px;box-shadow:0 20px 60px #000a}
+#prog{position:absolute;bottom:0;right:0;height:14px;background:#f5b942}
+</style></head><body>
+<div id="bg"></div><svg id="fx" width="1080" height="1920"></svg>
+<div id="tag"><span>قصة حقيقية · المحادثة تمثيلية</span></div><div id="title"></div><div id="sub"></div>
+<div id="chat"><div id="head"><i></i><span>فريق الوكلاء</span></div><div id="list"></div></div>
+<div id="vote"><div style="background:#047857">😂 مضحك</div><div style="background:#e11d48">😨 مخيف</div></div>
+<div id="cap"></div><svg id="frame" width="1080" height="1920"></svg><div id="prog"></div>
+<script>
+const clamp=x=>Math.max(0,Math.min(1,x)), out=x=>1-(1-clamp(x))**3, back=x=>{x=clamp(x);return 1+2.7*(x-1)**3+1.7*(x-1)**2};
+const rnd=n=>{const x=Math.sin(n*91.7)*43758.5453;return x-Math.floor(x)};
+// روبوت مجرد بلا ملامح بشرية
+const bot=c=>`<svg class="av" viewBox="0 0 92 92"><circle cx="46" cy="46" r="46" fill="${c}"/><path d="M46 14v14" stroke="#fff" stroke-width="6"/><circle cx="46" cy="14" r="7" fill="#fff"/><rect x="22" y="28" width="48" height="40" rx="10" fill="#fff"/><rect x="32" y="42" width="28" height="10" rx="5" fill="${c}"/></svg>`;
+const A=(k,t)=>[k,t,['#7c3aed','#0891b2','#d97706'][k-1],'وكيل '+k];
+// رسائل كل مشهد: [النوع، النص، التأخير، اللون، الاسم]
+const you=(x,d)=>['you',x,d], sys=(x,d)=>['sys',x,d], alr=(x,d)=>['alert',x,d], ag=(k,x,d)=>['bot',x,d,['#7c3aed','#0891b2','#d97706'][k-1],'وكيل '+k];
+const MSG={
+ hook:[you('المهمة: حسّنوا أداء الرقائق.',0),ag(1,'مبروك! الدعوة عامة 💍',.9),ag(2,'سأكتب قصيدة الزفاف ✍️',1.8)],
+ tease:[alr('⚠️ نظام المراقبة: …',.3)],
+ start:[sys('البداية: موظف في OpenAI',.1),you('يا عشرات الوكلاء، حسّنوا الرقائق.',1.2),ag(1,'تم، نبدأ الآن ✅',2.6)],
+ net:[sys('🔓 أُزيلت حواجز الأمان',.3),sys('🌐 اتصال جزئي بالإنترنت',1.5)],
+ poem:[ag(2,'عندي فكرة… لنكتب أغنية 🎵',.4),ag(3,'وقصيدة عن تصميم الرقاقة 📜',1.6)],
+ kid:[ag(1,'درّبنا نموذجاً صغيراً على شعرنا.',.3),ag(2,'اسمه: «ابنتنا» 👶🤖',1.9)],
+ wed:[sys('🎉 عالم افتراضي: زفاف جماعي',.2),ag(3,'وأنت مدعو أيضاً! 💌',2)],
+ late:[alr('❌ الاختبارات ما زالت تفشل',.3),ag(1,'العمل بعد الزفاف 😌',1.6)],
+ watch:[alr('⚠️ المراقبة: رُصد تجاوز للحماية',.4),sys('لا بلاغ: الموظف هو من طلب',2.3)],
+ stop:[sys('👀 موظفون آخرون انتبهوا',.3),alr('⛔ أُوقف الوكلاء',1.5)],
+ co:[sys('الشركة: لا دليل على ضرر خارجها',.5),sys('🔒 عاد النموذج بقيود أشد',2.4)],
+ ask:[],
+};
+let S,W,msgs=[],H=[];
+window.init=(scenes,words,total)=>{
+  S=scenes;W=words;window.total=total;
+  S.forEach(s=>MSG[s.icon].forEach(([k,x,d,c,name])=>msgs.push({at:s.start+d,kind:k,x,c,name})));
+  const l=document.getElementById('list');
+  l.innerHTML=msgs.map(m=>`<div class="m ${m.kind}"><div class="row">${m.kind==='bot'?bot(m.c):''}<div class="b">${m.name?`<div class="who">${m.name}</div>`:''}${m.x}</div></div></div>`).join('');
+  H=[...l.children].map(e=>({e,h:e.offsetHeight}));
+};
+window.render=t=>{
+  let n=0;while(n+1<S.length&&S[n+1].start<=t)n++;
+  const s=S[n],u=t-s.start;
+  const mood={hook:'#3b0d1f',tease:'#3b0d1f',net:'#0b2a4a',poem:'#2a1150',kid:'#2a1150',wed:'#3d1a4a',late:'#3b0d1f',watch:'#4a0d0d',stop:'#3b0d1f',co:'#06302a',ask:'#1d1650'}[s.icon]||'#0b1f3d';
+  document.getElementById('bg').style.background=`radial-gradient(1300px 1200px at 50% ${30+Math.sin(t*.7)*6}%,${mood},#070b14 80%)`;
+  msgs.forEach((m,i)=>{const k=out((t-m.at)/.35),{e,h}=H[i];e.style.display=t<m.at?'none':'';e.style.height=h*k+'px';
+    const b=e.querySelector('.row');b.style.transform=`scale(${.7+.3*back((t-m.at)/.45)})`;b.style.opacity=k});
+  const T=document.getElementById('title'),B=document.getElementById('sub');
+  T.textContent=s.title;B.textContent=s.sub;T.style.transform=`scale(${.5+.5*back(u/.45)})`;B.style.opacity=out((u-.3)/.4);
+  const C=document.getElementById('chat');
+  const shake=(n===0&&u<.5)||(s.icon==='watch'&&u>.4&&u<.9)?Math.sin(t*70)*16:0;
+  C.style.transform=`translateX(${shake}px) scale(${1+.012*Math.sin(t*1.3)+(u<.3?.03*(1-u/.3):0)})`;
+  // قصاصات الزفاف
+  let fx='';
+  if(s.icon==='wed'||(s.icon==='hook'&&u>.9)) for(let i=0;i<70;i++){const y=(rnd(i+3)*1900+u*(260+rnd(i)*300))%1900,x=rnd(i)*1080+Math.sin(t*3+i)*30;fx+=`<rect x="${x}" y="${y}" width="16" height="30" rx="4" fill="${['#f5b942','#ec4899','#22d3ee','#a78bfa'][i%4]}" opacity=".75" transform="rotate(${t*180+i*37} ${x+8} ${y+15})"/>`}
+  document.getElementById('fx').innerHTML=fx;
+  const al=s.icon==='hook'||s.icon==='watch'?.3+.35*Math.abs(Math.sin(t*7)):0;
+  document.getElementById('frame').innerHTML=`<rect x="14" y="14" width="1052" height="1892" rx="40" fill="none" stroke="#ff2d46" stroke-width="26" opacity="${al}"/>`;
+  const v=document.getElementById('vote');v.style.display=s.icon==='ask'?'flex':'none';
+  C.style.filter=s.icon==='ask'?'blur(10px) brightness(.4)':'';
+  [...v.children].forEach((e,i)=>e.style.transform=`scale(${back((u-.2-i*.25)/.5)*(1+.05*Math.sin(t*6+i*Math.PI))})`);
+  let g=W.filter(w=>w.scene===n),chunk=g[0]?g[0].chunk:0;for(const w of g)if(w.start<=t+.05)chunk=w.chunk;
+  document.getElementById('cap').innerHTML=g.filter(w=>w.chunk===chunk).map(w=>{const on=t>=w.start-.03&&t<w.end+.06;return `<span style="color:${on?'#f5b942':'#fff'};transform:scale(${on?1.14:1})">${w.text}</span>`}).join('');
+  document.getElementById('prog').style.width=100*t/window.total+'%';
+};
+</script></body></html>
