@@ -1,0 +1,83 @@
+<!doctype html><html lang="ar"><head><meta charset="utf-8"><style>
+@font-face{font-family:T;src:url(../../fonts/Tajawal-Bold.ttf);font-weight:700}
+*{margin:0;padding:0}html{overflow:hidden}body{direction:rtl;width:1080px;height:1920px;overflow:hidden;background:#02040a;font-family:T}
+canvas{display:block}
+#cap{position:absolute;top:1520px;left:0;right:0;display:flex;flex-wrap:wrap;justify-content:center;gap:0 28px;padding:0 60px;color:#fff;font-size:78px;font-weight:700;text-shadow:0 4px 18px #000,0 0 10px #000}
+#cap span{display:inline-block}
+</style></head><body><canvas id="c" width="1080" height="1920"></canvas><div id="cap"></div>
+<script>
+const W=1080,H=1920,CX=540,CY=900,D=Math.PI/180;
+const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp(x);return x<.5?4*x*x*x:1-(-2*x+2)**3/2},out=x=>1-(1-clamp(x))**3,back=x=>{x=clamp(x);return 1+2.7*(x-1)**3+1.7*(x-1)**2};
+const ctx=document.getElementById('c').getContext('2d');
+let words,shapes,tex={},base,bctx,img;
+const load=src=>new Promise(r=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);r({w:i.width,h:i.height,d:x.getImageData(0,0,i.width,i.height).data})};i.src=src});
+window.init=async(d)=>{words=d.words;shapes=d.shapes;tex.world=await load(d.world);tex.carib=await load(d.carib);
+  base=document.createElement('canvas');base.width=W;base.height=H;bctx=base.getContext('2d');img=bctx.createImageData(W,H)};
+/* مفاتيح الكاميرا: الزمن، خط الطول، العرض، نصف قطر الكرة */
+const KEYS=[[0,-25,18,430],[.9,-92,33,900],[1.9,-80,22.2,3600],[3.5,-80,23.2,3300],[4.6,-82.2,23.2,11000],[5.5,-82.2,23.2,11800],[6.8,-79.5,21.8,3900],[8.3,-79.5,21.8,4200],[10,-78,20,640]];
+function cam(t){let i=0;while(i<KEYS.length-2&&t>KEYS[i+1][0])i++;const a=KEYS[i],b=KEYS[i+1],k=ease((t-a[0])/(b[0]-a[0]));
+  return{lon:a[1]+(b[1]-a[1])*k,lat:a[2]+(b[2]-a[2])*k,R:Math.exp(Math.log(a[3])+(Math.log(b[3])-Math.log(a[3]))*k)}}
+function globe(c){const px=img.data,s0=Math.sin(c.lat*D),c0=Math.cos(c.lat*D),R=c.R,w=tex.world,k=tex.carib;
+  for(let y=0,o=0;y<H;y++){const ny=(CY-y)/R;for(let x=0;x<W;x++,o+=4){const nx=(x-CX)/R,r2=nx*nx+ny*ny;
+    if(r2>1){const g=Math.max(0,1-(Math.sqrt(r2)-1)*14),star=((x*7919+y*104729)%9973)<3?150:0;px[o]=3+g*g*30+star;px[o+1]=6+g*g*110+star;px[o+2]=14+g*g*220+star;px[o+3]=255;continue}
+    const z=Math.sqrt(1-r2),lat=Math.asin(z*s0+ny*c0),lon=c.lon*D+Math.atan2(nx,z*c0-ny*s0);let lo=lon/D,la=lat/D;lo=((lo+540)%360)-180;
+    let t=w,u=(lo+180)/360*(w.w-1),v=(90-la)/180*(w.h-1);
+    if(lo>-92&&lo<-68&&la>14&&la<32){t=k;u=(lo+92)/24*(k.w-1);v=(32-la)/18*(k.h-1)}
+    const u0=u|0,v0=v|0,fu=u-u0,fv=v-v0,i0=(v0*t.w+u0)*4,i1=i0+(u0<t.w-1?4:0),i2=i0+(v0<t.h-1?t.w*4:0),i3=i2+(i1-i0),sh=.45+.65*z;
+    for(let j=0;j<3;j++){const top=t.d[i0+j]+(t.d[i1+j]-t.d[i0+j])*fu,bot=t.d[i2+j]+(t.d[i3+j]-t.d[i2+j])*fu;px[o+j]=(top+(bot-top)*fv)*sh+(j===2?(1-z)*70:(1-z)*18)}px[o+3]=255}}
+  bctx.putImageData(img,0,0);ctx.drawImage(base,0,0)}
+function proj(c,lon,lat){const s0=Math.sin(c.lat*D),c0=Math.cos(c.lat*D),dl=(lon-c.lon)*D,sl=Math.sin(lat*D),cl=Math.cos(lat*D);
+  return[CX+c.R*cl*Math.sin(dl),CY-c.R*(c0*sl-s0*cl*Math.cos(dl)),s0*sl+c0*cl*Math.cos(dl)]}
+function path(c,rings){const p=new Path2D(),box=[1e9,1e9,-1e9,-1e9];for(const r of rings){let pen=false;for(const[lo,la]of r){const[x,y,z]=proj(c,lo,la);if(z<0){pen=false;continue}
+  pen?p.lineTo(x,y):p.moveTo(x,y);pen=true;box[0]=Math.min(box[0],x);box[1]=Math.min(box[1],y);box[2]=Math.max(box[2],x);box[3]=Math.max(box[3],y)}p.closePath()}return{p,box}}
+function stroke(c,rings,k,color,wd){if(k<=0)return;const{p}=path(c,rings);ctx.save();ctx.strokeStyle=color;ctx.lineWidth=wd;ctx.lineJoin='round';ctx.shadowColor=color;ctx.shadowBlur=24;
+  let len=0;for(const r of rings)for(let i=1;i<r.length;i++){const a=proj(c,...r[i-1]),b=proj(c,...r[i]);len+=Math.hypot(b[0]-a[0],b[1]-a[1])}
+  ctx.setLineDash([len*k,len]);ctx.stroke(p);ctx.restore()}
+/* العلم يملأ حدود الدولة، كاشفاً نفسه من اليمين مع تموّج */
+function flag(c,rings,kind,k,t,alpha){if(k<=0||alpha<=0)return;const{p,box}=path(c,rings);const[x,y,x2,y2]=box,w=x2-x,h=y2-y;if(w<4)return;
+  ctx.save();ctx.clip(p);ctx.globalAlpha=alpha;const R=back(k)*Math.hypot(w,h);ctx.beginPath();ctx.arc(x+w/2,y+h/2,Math.max(0,R),0,7);ctx.clip();
+  const n=kind==='cuba'?5:13;for(let i=0;i<n;i++){ctx.fillStyle=kind==='cuba'?(i%2?'#fff':'#002a8f'):(i%2?'#fff':'#b22234');
+    ctx.beginPath();const bh=h/n;ctx.moveTo(x,y+i*bh);for(let q=0;q<=24;q++)ctx.lineTo(x+w*q/24,y+i*bh+Math.sin(q*.7+t*6)*bh*.16);for(let q=24;q>=0;q--)ctx.lineTo(x+w*q/24,y+(i+1)*bh+Math.sin(q*.7+t*6)*bh*.16+1);ctx.fill()}
+  if(kind==='cuba'){ctx.fillStyle='#cf142b';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w*.36,y+h/2);ctx.lineTo(x,y+h);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();const sx=x+w*.12,sy=y+h/2,sr=Math.min(w,h)*.13;for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?sr*.4:sr;ctx.lineTo(sx+Math.cos(a)*r,sy+Math.sin(a)*r)}ctx.fill()}
+  else{ctx.fillStyle='#3c3b6e';ctx.fillRect(x,y,w*.42,h*.54);ctx.fillStyle='#fff';for(let i=0;i<5;i++)for(let j=0;j<6;j++){ctx.beginPath();ctx.arc(x+w*.035+j*w*.07,y+h*.05+i*h*.11,Math.max(2,w*.009),0,7);ctx.fill()}}
+  ctx.restore()}
+function jet(x,y,a,s){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(s,s);const g=ctx.createLinearGradient(0,50,0,190);g.addColorStop(0,'#ffd9a0');g.addColorStop(1,'#ff7a0000');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-12,50);ctx.lineTo(12,50);ctx.lineTo(0,190);ctx.fill();
+  ctx.shadowColor='#000';ctx.shadowBlur=30;ctx.shadowOffsetY=40;ctx.fillStyle='#d5dde6';ctx.strokeStyle='#27313d';ctx.lineWidth=4;ctx.beginPath();
+  [[0,-70],[12,-30],[18,-8],[58,26],[58,40],[20,32],[18,44],[34,60],[34,68],[10,62],[0,52],[-10,62],[-34,68],[-34,60],[-18,44],[-20,32],[-58,40],[-58,26],[-18,-8],[-12,-30]].forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
+function label(text,x,y,size,color,k,bg){if(k<=0)return;ctx.save();ctx.translate(x,y);ctx.scale(back(k),back(k));ctx.font=`700 ${size}px T`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';
+  if(bg){const w=ctx.measureText(text).width+70;ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(-w/2,-size*.75,w,size*1.55,24);ctx.fill()}else{ctx.lineWidth=16;ctx.strokeStyle='#000c';ctx.lineJoin='round';ctx.strokeText(text,0,0)}
+  ctx.fillStyle=color;ctx.fillText(text,0,0);ctx.restore()}
+window.render=t=>{
+  const c=cam(t);let sx=0,sy=0;const shake=(at,a)=>{const u=t-at;if(u>0&&u<.45){sx+=Math.sin(u*95)*a*(1-u/.45);sy+=Math.cos(u*77)*a*(1-u/.45)}};shake(.08,16);shake(4.6,30);shake(8.45,14);
+  ctx.save();ctx.fillStyle='#02040a';ctx.fillRect(0,0,W,H);ctx.translate(CX+sx,CY+sy);ctx.scale(1.03,1.03);ctx.translate(-CX,-CY);
+  globe(c);
+  const usa=shapes.usa,cuba=shapes.cuba;
+  stroke(c,usa,out(t/.6),'#7fd0ff',6);flag(c,usa,'usa',(t-.15)/.6,t,.92*(1-clamp((t-1.5)/.5)));
+  stroke(c,cuba,out((t-1)/.7),'#ffd25a',7);flag(c,cuba,'cuba',(t-1.45)/.7,t,.95*(1-.55*clamp((t-3.6)/.6)+.55*clamp((t-6.6)/.5)));
+  if(t<1.5)label('أمريكا',...proj(c,-99,40).slice(0,2),90,'#fff',(t-.15)/.4);
+  if(t>1.4&&t<3.6)label('كوبا',...proj(c,-78.6,20.2).slice(0,2),110,'#fff',(t-1.5)/.4);
+  const hav=proj(c,-82.36,23.13);
+  /* الطائرات: تقترب من فوق البحر وتبقى خارج الأجواء، ثم تطلق */
+  if(t>1.8&&t<5.6){const from=[[-77.2,27.2],[-76,25.6]],to=[[-81.5,24.45],[-80.3,23.95]];
+    from.forEach((f,i)=>{const k=ease((t-1.9-i*.18)/2.1),lo=f[0]+(to[i][0]-f[0])*k,la=f[1]+(to[i][1]-f[1])*k+Math.sin(k*Math.PI)*.5;
+      const p=proj(c,lo,la),p0=proj(c,...f),q=proj(c,f[0]+(to[i][0]-f[0])*(k+.02),f[1]+(to[i][1]-f[1])*(k+.02)+Math.sin((k+.02)*Math.PI)*.5);
+      ctx.save();ctx.strokeStyle='#ffffffcc';ctx.lineWidth=6;ctx.setLineDash([22,18]);ctx.lineDashOffset=-t*90;ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.quadraticCurveTo((p0[0]+p[0])/2,(p0[1]+p[1])/2-30,p[0],p[1]);ctx.stroke();ctx.restore();
+      if(t<4.3)jet(p[0],p[1],Math.atan2(q[1]-p[1],q[0]-p[0])+Math.PI/2,1.15);
+      const m=ease((t-3.75-i*.12)/.75);if(t>3.75+i*.12&&m<1){const x=p[0]+(hav[0]-p[0])*m,y=p[1]+(hav[1]-p[1])*m-Math.sin(m*Math.PI)*140;ctx.save();ctx.fillStyle='#ffb020';ctx.shadowColor='#ff6a00';ctx.shadowBlur=40;for(let q2=0;q2<7;q2++){const mm=Math.max(0,m-q2*.035);ctx.beginPath();ctx.arc(p[0]+(hav[0]-p[0])*mm,p[1]+(hav[1]-p[1])*mm-Math.sin(mm*Math.PI)*140,15-q2*1.8,0,7);ctx.fill()}ctx.restore()}})}
+  /* هافانا: نبضات ثم موجة صدمة رمزية */
+  if(t>3.4&&t<5.6){ctx.save();ctx.strokeStyle='#ff2d46';ctx.lineWidth=9;for(let i=0;i<3;i++){const k=((t*1.3+i/3)%1);ctx.globalAlpha=1-k;ctx.beginPath();ctx.arc(hav[0],hav[1],30+k*170,0,7);ctx.stroke()}ctx.globalAlpha=1;
+    const u=t-4.6;if(u>0){const g=ctx.createRadialGradient(hav[0],hav[1],0,hav[0],hav[1],90+u*600);g.addColorStop(0,`rgba(255,240,200,${Math.max(0,1-u*1.6)})`);g.addColorStop(.5,`rgba(255,110,20,${Math.max(0,.8-u*1.2)})`);g.addColorStop(1,'#ff2d4600');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+    ctx.restore();label('ميناء هافانا',hav[0],hav[1]+200,70,'#fff',(t-3.7)/.35,'#e11d48')}
+  if(t>5.5&&t<8.3){const red=path(c,cuba).p;ctx.save();ctx.strokeStyle='#ff2d46';ctx.lineWidth=10+6*Math.sin(t*9);ctx.shadowColor='#ff2d46';ctx.shadowBlur=60;ctx.stroke(red);ctx.restore();
+    label('؟',540,640,300,'#ffc53d',(t-6.9)/.4);label('هل كانت خطراً؟',540,360,120,'#fff',(t-5.8)/.4)}
+  ctx.restore();
+  if(t>8.3){const k=(t-8.35)/.35;ctx.save();ctx.translate(540,520);ctx.rotate(-.07);ctx.scale(2.3-1.3*out(k),2.3-1.3*out(k));ctx.globalAlpha=out(k);ctx.fillStyle='#f4e9d0';ctx.shadowColor='#0009';ctx.shadowBlur=40;ctx.beginPath();
+      for(let i=0;i<=16;i++)ctx.lineTo(-390+i*48.75,-120+(i%2)*14);for(let i=16;i>=0;i--)ctx.lineTo(-390+i*48.75,120-(i%2)*14);ctx.fill();ctx.restore();
+    ctx.save();ctx.translate(540,520);ctx.rotate(-.07);label('ابقَ للآخر',0,8,120,'#c1121f',k,'#0000');ctx.restore()}
+  const top=ctx.createLinearGradient(0,1300,0,1920);top.addColorStop(0,'#0000');top.addColorStop(1,'#000d');ctx.fillStyle=top;ctx.fillRect(0,1300,W,620);
+  if(t>1&&t<9.6){ctx.font='700 30px T';ctx.fillStyle='#ffffffb0';ctx.textAlign='left';ctx.direction='ltr';ctx.fillText('Imagery: NASA Blue Marble',30,1890);ctx.textAlign='right';ctx.direction='rtl';ctx.fillText('رسم توضيحي',1050,1890)}
+  let chunk=words[0].chunk;for(const w of words)if(w.start<=t+.05)chunk=w.chunk;
+  document.getElementById('cap').innerHTML=words.filter(w=>w.chunk===chunk).map(w=>{const on=t>=w.start-.03&&t<w.end+.06;return `<span style="color:${on?'#ffc53d':'#fff'};transform:scale(${on?1.12:1})">${w.text}</span>`}).join('');
+};
+</script></body></html>
