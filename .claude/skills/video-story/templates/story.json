@@ -1,0 +1,43 @@
+{
+  "title": "The Ladder",
+  "seconds": 40,
+  "wpm": 140,
+  "factual": false,
+  "lead": "sam",
+  "cast": [
+    {"id": "sam", "introduced": "1"},
+    {"id": "neighbour", "introduced": "3"}
+  ],
+  "returns": [
+    {"thing": "the empty hook", "shots": ["2", "6"], "changed": "the ladder is on it, with a name tag"}
+  ],
+  "scenes": [
+    {
+      "id": "A", "name": "The empty hook", "join": "start",
+      "lead_does": "goes to fetch the shared ladder",
+      "lines": [{"id": "a1", "speaker": "sam", "text": "Eleven houses share one ladder. Nobody has seen it since June."}],
+      "shots": [
+        {"id": "1", "seconds": 5, "framing": "wide", "see": "Sam looks up at a cat on a roof, then sets off", "sound": "a cat", "set": "street", "cast": ["sam"], "lines": []},
+        {"id": "2", "seconds": 6, "framing": "medium", "see": "Sam finds a hook in the shed with nothing on it", "sound": "shed door", "set": "shed", "cast": ["sam"], "lines": ["a1"]}
+      ]
+    },
+    {
+      "id": "B", "name": "Every door", "join": "therefore",
+      "lead_does": "knocks on every door, and finds it in his own garage",
+      "lines": [{"id": "b1", "speaker": "sam", "text": "It turned up in the last place I looked. Mine."}],
+      "shots": [
+        {"id": "3", "seconds": 8, "framing": "side, fixed", "see": "Door after door, each neighbour shakes their head", "sound": "knocks in rhythm", "set": "street", "cast": ["sam", "neighbour"], "lines": []},
+        {"id": "4", "seconds": 7, "framing": "close", "see": "Sam's own garage light comes on. The ladder", "sound": "a click", "set": "garage", "cast": ["sam"], "lines": ["b1"]}
+      ]
+    },
+    {
+      "id": "C", "name": "The tag", "join": "therefore",
+      "lead_does": "ties a tag on it before he puts it back",
+      "lines": [],
+      "shots": [
+        {"id": "5", "seconds": 7, "framing": "close", "see": "Sam writes his name on a tag, and the date", "sound": "pen", "set": "garage", "cast": ["sam"], "lines": []},
+        {"id": "6", "seconds": 7, "framing": "medium, as shot 2", "see": "The ladder on its hook, tag turning. The cat sits on top of it", "sound": "a cat", "set": "shed", "cast": [], "lines": []}
+      ]
+    }
+  ]
+}
