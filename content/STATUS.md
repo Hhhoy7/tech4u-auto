@@ -68,3 +68,5 @@
 - إعلان «سوريا ماركت» (src/syrimarket، من خارج القناة): output/syrimarket/syrimarket.mp4، تكلفة الصوت 166 رصيداً.
 
 - إعلان «سوريا سبارك» (src/syriaspark، من خارج القناة): output/syriaspark/syriaspark.mp4، تكلفة الصوت 176 رصيداً.
+
+- فيديو التصوير الشخصي «أول ما تصحى» (src/me): output/me/me.mp4، بصوت المستخدم الحقيقي، بلا رصيد.
