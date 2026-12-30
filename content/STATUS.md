@@ -66,3 +66,5 @@
 - فيديو «ميتا / البشر أغبياء» (src/meta): جاهز في output/meta/meta.mp4، وتكلفة الصوت 276 رصيداً.
 
 - إعلان «سوريا ماركت» (src/syrimarket، من خارج القناة): output/syrimarket/syrimarket.mp4، تكلفة الصوت 166 رصيداً.
+
+- إعلان «سوريا سبارك» (src/syriaspark، من خارج القناة): output/syriaspark/syriaspark.mp4، تكلفة الصوت 176 رصيداً.
