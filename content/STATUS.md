@@ -64,3 +64,5 @@
 - 2026-12-29: فيديو كوبا الجزء الثاني جاهز (output/cuba2/cuba2.mp4، src/globe/news.py)، الصوت 289 رصيداً.
 
 - فيديو «ميتا / البشر أغبياء» (src/meta): جاهز في output/meta/meta.mp4، وتكلفة الصوت 276 رصيداً.
+
+- إعلان «سوريا ماركت» (src/syrimarket، من خارج القناة): output/syrimarket/syrimarket.mp4، تكلفة الصوت 166 رصيداً.
