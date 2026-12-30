@@ -1,0 +1,4 @@
+Author: SHL0MS · Hermes Agent
+License: MIT
+Source: https://github.com/NousResearch/hermes-agent/tree/ea9b257afd36836e43ea3e4763e01ad586bc5082/skills/creative/manim-video
+Preparation: Adapted and translated

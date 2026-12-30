@@ -1,0 +1,133 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Felo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f9;color:#152c40;font:17px/1.5 system-ui,sans-serif}
+main{width:min(1160px,94%);margin:4vh auto;padding:clamp(16px,4vw,48px);background:white;border-radius:20px;box-shadow:0 12px 52px #14263d10}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+header b{letter-spacing:.13em;color:#115e58}h1{font-size:clamp(24px,4vw,44px);margin:22px 0 0;letter-spacing:-.03em}
+input,button,select{font:inherit;color:inherit;padding:10px 12px;border:1px solid #b9c9d2;background:white;border-radius:8px;max-width:100%}input{width:100%;min-width:0}input.bad{border:2px solid #bc301e;background:#fff2eb}button{cursor:pointer;font-weight:600}button:hover{background:#e2f2ef}button:disabled{opacity:.5;cursor:default}#go{background:#115e58;color:white;padding:13px 22px}#msg{color:#922f1e;font-weight:600}label{display:block;color:#35485a;font-weight:600;font-size:15px}label input{font-weight:400;margin-top:6px;color:#142e44;font-size:16px}article{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 42px;gap:10px;margin:16px 0;align-items:end;border-bottom:1px solid #dee5ec;padding-bottom:16px}article button{padding-inline:6px}canvas{width:100%;height:auto;margin:18px auto;border-radius:10px}footer{margin-top:24px}#preview{max-height:430px;overflow:auto}#preview:empty{display:none}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:10px;text-align:start}th{background:#0c4c48;color:white}td{border-bottom:1px solid #cfe3e0}td:last-child{background:#ccf7dd;font-weight:bold}small{color:#455c68}
+@media(max-width:850px){article{grid-template-columns:repeat(2,minmax(0,1fr))}article button{width:40px}}
+</style>
+<main><header><b>FELO / MP4 / WebM</b><select id="lang" aria-label="Language"></select></header>
+<h1></h1><p id="help"></p><label id="cap"><span></span><input id="title" dir="auto"></label>
+<section id="rows"></section><div id="preview"></div><footer><button id="add"></button><span id="msg" role="status"></span><button id="go"></button></footer></main>
+<script>
+'use strict';
+const ui={"en": ["Export", "Animated Rankings Video", "Title", "Add row", "Check the highlighted fields", "Search", "Name,Start,Middle,End", "Open studio.html in Chrome, edit the sample rows and export.", "Keep this tab visible during recording.", "2–6 · 8 s", "English"], "zh-Hans": ["导出", "数据排名动画视频", "标题", "添加一行", "请检查标记的输入项", "搜索", "名称,期初,期中,期末", "用 Chrome 打开 studio.html，修改示例数据后导出。", "录制期间请保持此标签页可见。", "2–6 · 8 s", "简体中文"], "zh-Hant": ["匯出", "資料排名動畫影片", "標題", "新增一列", "請檢查標示的欄位", "搜尋", "名稱,期初,期中,期末", "用 Chrome 開啟 studio.html，修改範例資料後匯出。", "錄製時請保持此分頁可見。", "2–6 · 8 s", "繁體中文"], "ja": ["書き出す", "順位の推移を見せる動画", "タイトル", "行を追加", "色付きの項目を確認してください", "検索", "名称,開始時,中間,終了時", "Chrome で studio.html を開き、見本の値を書き換えて出力します。", "録画中はこのタブを表示したままにしてください。", "2–6 · 8 s", "日本語"], "ko": ["내보내기", "순위 변화 애니메이션 영상", "제목", "행 추가", "표시된 항목을 확인하세요", "검색", "이름,시작,중간,종료", "Chrome에서 studio.html을 열고 예시를 수정한 뒤 내보내세요.", "녹화 중에는 이 탭을 열어 두세요.", "2–6 · 8 s", "한국어"], "es": ["Exportar", "Vídeo de clasificación animada", "Título", "Añadir fila", "Revisa los campos marcados", "Buscar", "Nombre,Inicio,Mitad,Final", "Abre studio.html en Chrome, edita los ejemplos y exporta.", "Mantén esta pestaña visible durante la grabación.", "2–6 · 8 s", "Español"], "pt-BR": ["Exportar", "Vídeo de classificação animada", "Título", "Adicionar linha", "Confira os campos marcados", "Buscar", "Nome,Início,Meio,Fim", "Abra studio.html no Chrome, edite os exemplos e exporte.", "Mantenha esta guia visível durante a gravação.", "2–6 · 8 s", "Português (Brasil)"], "de": ["Exportieren", "Animiertes Ranglisten-Video", "Titel", "Zeile hinzufügen", "Markierte Felder prüfen", "Suchen", "Name,Anfang,Mitte,Ende", "Öffne studio.html in Chrome, ändere die Beispieldaten und exportiere sie.", "Lass diesen Tab während der Aufnahme sichtbar.", "2–6 · 8 s", "Deutsch"], "fr": ["Exporter", "Vidéo de classement animé", "Titre", "Ajouter une ligne", "Vérifiez les champs signalés", "Rechercher", "Nom,Début,Milieu,Fin", "Ouvrez studio.html dans Chrome, modifiez les exemples et exportez.", "Gardez cet onglet visible pendant l’enregistrement.", "2–6 · 8 s", "Français"], "it": ["Esporta", "Video con classifica animata", "Titolo", "Aggiungi riga", "Controlla i campi evidenziati", "Cerca", "Nome,Inizio,Metà,Fine", "Apri studio.html in Chrome, modifica gli esempi ed esporta.", "Tieni visibile questa scheda durante la registrazione.", "2–6 · 8 s", "Italiano"], "ru": ["Экспорт", "Видео с анимацией рейтинга", "Название", "Добавить строку", "Проверьте выделенные поля", "Поиск", "Название,Начало,Середина,Конец", "Откройте studio.html в Chrome, измените примеры и экспортируйте.", "Во время записи не переключайте вкладку.", "2–6 · 8 s", "Русский"], "uk": ["Експорт", "Відео з анімацією рейтингу", "Назва", "Додати рядок", "Перевірте позначені поля", "Пошук", "Назва,Початок,Середина,Кінець", "Відкрийте studio.html у Chrome, змініть приклади й експортуйте.", "Залишайте вкладку видимою під час запису.", "2–6 · 8 s", "Українська"], "pl": ["Eksportuj", "Film z animowanym rankingiem", "Tytuł", "Dodaj wiersz", "Sprawdź zaznaczone pola", "Szukaj", "Nazwa,Początek,Środek,Koniec", "Otwórz studio.html w Chrome, zmień przykłady i wyeksportuj.", "Podczas nagrywania pozostaw tę kartę widoczną.", "2–6 · 8 s", "Polski"], "tr": ["Dışa aktar", "Hareketli sıralama videosu", "Başlık", "Satır ekle", "İşaretli alanları kontrol edin", "Ara", "Ad,Başlangıç,Orta,Son", "Chrome ile studio.html dosyasını açın, örnekleri düzenleyip dışa aktarın.", "Kayıt sırasında bu sekmeyi görünür tutun.", "2–6 · 8 s", "Türkçe"], "ar": ["تصدير", "فيديو ترتيب متحرك", "العنوان", "إضافة صف", "تحقّق من الحقول المميزة", "بحث", "الاسم,البداية,المنتصف,النهاية", "افتح studio.html في Chrome وعدّل الأمثلة ثم صدّر الملف.", "أبق علامة التبويب ظاهرة أثناء التسجيل.", "2–6 · 8 s", "العربية"], "he": ["ייצוא", "סרטון דירוג מונפש", "כותרת", "הוספת שורה", "בדקו את השדות המסומנים", "חיפוש", "שם,התחלה,אמצע,סוף", "פתחו את studio.html ב־Chrome, ערכו את הדוגמאות וייצאו.", "השאירו לשונית זו גלויה בזמן ההקלטה.", "2–6 · 8 s", "עברית"], "hi": ["निर्यात", "बदलती रैंकिंग का वीडियो", "शीर्षक", "पंक्ति जोड़ें", "चिह्नित फ़ील्ड जाँचें", "खोजें", "नाम,आरंभ,मध्य,अंत", "Chrome में studio.html खोलें, उदाहरण बदलें और निर्यात करें।", "रिकॉर्डिंग के दौरान यह टैब सामने रखें।", "2–6 · 8 s", "हिन्दी"], "id": ["Ekspor", "Video animasi peringkat", "Judul", "Tambah baris", "Periksa kolom bertanda", "Cari", "Nama,Awal,Tengah,Akhir", "Buka studio.html di Chrome, ubah contoh lalu ekspor.", "Biarkan tab ini terlihat saat merekam.", "2–6 · 8 s", "Bahasa Indonesia"], "ms": ["Eksport", "Video animasi kedudukan", "Tajuk", "Tambah baris", "Semak medan bertanda", "Cari", "Nama,Awal,Tengah,Akhir", "Buka studio.html dalam Chrome, ubah contoh dan eksport.", "Pastikan tab ini kelihatan semasa rakaman.", "2–6 · 8 s", "Bahasa Melayu"], "th": ["ส่งออก", "วิดีโอจัดอันดับแบบเคลื่อนไหว", "ชื่อเรื่อง", "เพิ่มแถว", "ตรวจสอบช่องที่ทำเครื่องหมาย", "ค้นหา", "ชื่อ,เริ่ม,กลาง,จบ", "เปิด studio.html ใน Chrome แก้ไขตัวอย่างแล้วส่งออก", "เปิดแท็บนี้ไว้ด้านหน้าระหว่างบันทึก", "2–6 · 8 s", "ไทย"], "vi": ["Xuất", "Video thứ hạng chuyển động", "Tiêu đề", "Thêm dòng", "Kiểm tra các ô được đánh dấu", "Tìm kiếm", "Tên,Đầu kỳ,Giữa kỳ,Cuối kỳ", "Mở studio.html bằng Chrome, sửa ví dụ và xuất tệp.", "Giữ thẻ này hiển thị trong khi ghi.", "2–6 · 8 s", "Tiếng Việt"]}, kind=3, initial=["Orders by store", ["North", 120, 180, 270], ["East", 230, 210, 190], ["West", 160, 250, 320], ["South", 80, 135, 150]], $=s=>document.querySelector(s), lang=$('#lang'), rows=$('#rows'), title=$('#title'), msg=$('#msg'), go=$('#go'), add=$('#add'), preview=$('#preview');
+let L,fields,code,working=false;
+const min=[2,1,1,2][kind],max=[6,200,60,6][kind],limits=[[14,28,16,76],[18,30,9,9,9,9],[45,25,24,160],[16,8,8,8]][kind];
+const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&apos;");
+const width=s=>Array.from(s).reduce((a,c)=>a+(c.codePointAt(0)>0x2fff?2:1),0);
+function save(data,name){
+ const link=document.createElement('a'),url=URL.createObjectURL(data);
+ link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function row(values){
+ if(rows.children.length>=max)return;
+ let line=document.createElement('article');
+ fields.forEach((f,i)=>{
+  let label=document.createElement('label'),input=document.createElement('input');
+  label.textContent=f;input.dir='auto';input.value=values[i]??'';input.setAttribute('aria-label',f);
+  if((kind===1&&i>=2)||(kind===3&&i>=1))input.inputMode='numeric';
+  label.append(input);line.append(label);
+ });
+ let del=document.createElement('button');del.textContent='−';del.title='− 1';del.onclick=()=>{line.remove();refresh()};line.append(del);rows.append(line);
+}
+function data(){
+ return [...rows.children].map(line=>[...line.querySelectorAll('input')].map(x=>x.value.trim()));
+}
+function invalid(inp,limit){
+ const v=inp.value.trim();let bad=!v||width(v)>limit||/[\x00-\x1f\ufffe\uffff]/.test(v);
+ if(inp.inputMode==='numeric')bad=bad||!/^[0-9]+$/.test(v);
+ inp.classList.toggle('bad',bad);inp.setAttribute('aria-invalid',String(bad));return bad;
+}
+function refresh(){
+ if(working)return;
+ msg.textContent='';
+ const d=data(),ids=new Set();
+ let bad=kind!==1&&invalid(title,kind===0?36:48);
+ [...rows.children].forEach((line,j)=>{
+  line.querySelector('button').disabled=d.length<=min;
+  [...line.querySelectorAll('input')].forEach((x,i)=>{
+   bad=invalid(x,limits[i])||bad;
+   if(i===0&&(kind===1||kind===3)){
+    if(ids.has(d[j][0])){bad=true;x.classList.add('bad');x.setAttribute('aria-invalid','true')}
+    ids.add(d[j][0]);
+   }
+  });
+ });
+ add.disabled=d.length>=max;go.disabled=bad;
+ if(bad){msg.textContent=L[4];preview.replaceChildren();return}
+ show(d);
+}
+function setup(){
+ let old=data();code=lang.value;L=ui[code];document.documentElement.lang=code;document.documentElement.dir=['ar','he'].includes(code)?'rtl':'ltr';
+ fields=L[6].split(',');if(kind===1){fields.pop();fields.unshift('SKU');$('#cap').hidden=true;$('#cap').style.display='none'}
+ document.title=$('h1').textContent=L[1];$('#help').textContent=L[7]+' '+L[9]+(kind===3?' '+L[8]:'');
+ $('#cap span').textContent=L[2];add.textContent='+ '+L[3];go.textContent=L[0]+' ↓ MP4 / WebM';
+ rows.replaceChildren();(old.length?old:initial.slice(1)).forEach(row);refresh();
+}
+for(const [k,v] of Object.entries(ui))lang.add(new Option(v[10],k));
+let preferred=location.hash.slice(1)||navigator.language;
+lang.value=Object.hasOwn(ui,preferred)?preferred:/^zh-(TW|HK|MO)/i.test(preferred)?'zh-Hant':/^zh/i.test(preferred)?'zh-Hans':/^pt/i.test(preferred)?'pt-BR':Object.hasOwn(ui,preferred.split('-')[0])?preferred.split('-')[0]:'en';
+title.value=initial[0];lang.onchange=setup;add.onclick=()=>{row([]);refresh();rows.lastChild.querySelector('input').focus()};rows.oninput=title.oninput=refresh;
+go.onclick=async()=>{
+ if(working||go.disabled)return;
+ try{working=true;go.disabled=true;await exportFile(data())}
+ catch(e){msg.textContent='⚠ '+String(e.message)}
+ finally{working=false;go.disabled=false}
+};
+let canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;
+function paint(d,t){
+ let ctx=canvas.getContext('2d'),n=d.length,h=420/n;
+ const colors=['#7ddac2','#ffad75','#a6b1ff','#f99aba','#e6ce6b','#8bc2fc'];
+ function text(s,x,y,size,color='#f7faff',max=1080,align='left'){
+  ctx.textAlign=align;ctx.fillStyle=color;ctx.font='bold '+size+'px system-ui, sans-serif';ctx.fillText(s,x,y,max);
+ }
+ ctx.fillStyle='#102239';ctx.fillRect(0,0,1280,720);
+ let j=t<.5?1:2,u=Math.min(1,Math.max(0,((t*2)%1-.13)/.72));if(t>=1)u=1;u=u*u*(3-2*u);
+ let high=Math.max(1,...d.flatMap(r=>r.slice(1).map(Number)));
+ const values=d.map(r=>Math.round(r[j]*(1-u)+r[j+1]*u));
+ const order=d.map((r,i)=>i).sort((a,b)=>values[b]-values[a]||a-b);
+ text(title.value,68,106,55,'white',1120);
+ const periods=L[6].split(',');
+ text(u===1?periods[j+1]:periods[j]+(u<=0?'':'  →  '+periods[j+1]),72,168,30,'#a4bdd4');
+ d.forEach((r,i)=>{
+  let v=values[i],y=205+order.indexOf(i)*h;
+  text(r[0],68,y+h*.6,Math.min(37,h*.45),'#fafdff',230);
+  ctx.fillStyle=colors[i];ctx.fillRect(320,y+h*.2,725*v/high,h*.6);
+  text(String(Math.round(v)),1210,y+h*.6,Math.min(37,h*.46),colors[i],150,'right');
+ });
+ ctx.fillStyle='#35506a';ctx.fillRect(70,664,1140,7);ctx.fillStyle='#88dfd1';ctx.fillRect(70,664,1140*t,7);
+}
+function show(d){preview.style.maxHeight='none';preview.replaceChildren(canvas);paint(d,0)}
+async function exportFile(d){
+ const mime=['video/mp4;codecs=avc1.42001f','video/mp4','video/webm;codecs=vp8','video/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));
+ if(!mime||!canvas.captureStream)throw Error('Chrome · MediaRecorder');
+ let chunks=[],stream=canvas.captureStream(30),rec,frame,watch,timer,cancel=false;
+ const controls=[...document.querySelectorAll('input,button,select')],states=controls.map(c=>c.disabled);
+ try{
+  rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:5200000});
+  controls.forEach(c=>c.disabled=true);
+  await new Promise((resolve,reject)=>{
+   rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+   rec.onstop=resolve;rec.onerror=()=>reject(Error('MediaRecorder'));
+   watch=()=>{if(document.hidden){cancel=true;if(rec.state==='recording')rec.stop()}};
+   document.addEventListener('visibilitychange',watch);
+   timer=setTimeout(()=>reject(Error('MediaRecorder timeout')),16000);
+   rec.start();let start=performance.now();
+   function step(){let t=Math.min(1,(performance.now()-start)/8000);paint(d,t);msg.textContent=Math.floor(100*t)+'%';
+    if(t<1)frame=requestAnimationFrame(step);else if(rec.state==='recording')rec.stop()}
+   step();
+  });
+  if(cancel||!chunks.length)throw Error(L[8]);
+  const ext=mime.includes('mp4')?'mp4':'webm';
+  save(new Blob(chunks,{type:mime.split(';')[0]}),'ranking.'+ext);msg.textContent='✓ '+ext.toUpperCase();
+ }finally{
+  cancelAnimationFrame(frame);clearTimeout(timer);if(watch)document.removeEventListener('visibilitychange',watch);
+  if(rec?.state==='recording')rec.stop();stream.getTracks().forEach(x=>x.stop());controls.forEach((c,i)=>c.disabled=states[i]);
+ }
+}
+
+setup();
+</script>

@@ -1,0 +1,4 @@
+Author: Peter Steinberger, OpenClaw Foundation
+License: MIT
+Source: https://github.com/openclaw/openclaw/tree/167c283f62529a559d7642301c9ccbdf8a07f556/skills/video-frames
+Preparation: Adapted and translated

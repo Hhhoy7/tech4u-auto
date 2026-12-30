@@ -1,0 +1,9 @@
+# A short ranking story from three observations
+
+Ask which measure, period and audience matter. Use 2–6 distinct names with three comparable, nonnegative integer observations per name, up to eight digits each. Require one unit, consistent coverage and chronological order. Do not mix totals with rates, treat missing values as zeros or turn monthly data into cumulative figures without permission. Keep the title within 48 half-width units and names within 16. Use the title for the measure, date range and unit. Only the names and three endpoints per row are observed data.
+
+Open studio.html locally in a modern desktop Chrome browser. Replace the sample, select the language and check the initial ranking. Export with the tab visible throughout. Canvas recording takes about eight seconds and prefers silent MP4, with WebM fallback based on browser support. No microphone, camera, extension, external renderer, API key or upload. Switching tabs cancels the recording. If unsupported, return the ordered data and three-scene plan. Do not report a finished video until the file exists.
+
+The same color follows each item. Bar lengths share a fixed zero baseline and maximum across all three frames. The animation uses illustrative interpolation between readings. Explain that intermediate frames are not additional measurements. Equal displayed values retain input order and should be reported as ties. Inspect the start, middle and end. In the example East starts at 230, West leads the middle at 250 and finishes at 320. Check labels, changes of leader, missing rows, playback and final values. Call out ties and coverage limits instead of inferring causes.
+
+Deliver the new silent video with the three source snapshots and a one-line caption. Keep the original data unchanged. No external publication.
