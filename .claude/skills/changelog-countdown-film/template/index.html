@@ -1,0 +1,233 @@
+<!doctype html>
+<html
+  lang="en"
+  data-composition-variables='[
+    {"id":"product","type":"string","label":"Product name","default":"Acme Notes","maxLength":24},
+    {"id":"release","type":"string","label":"Release label","default":"Version 4.2","maxLength":20},
+    {"id":"kicker","type":"string","label":"Intro line","default":"5 changes worth your next login","maxLength":40},
+    {"id":"url","type":"string","label":"Closing URL","default":"acme.example/changelog","maxLength":40},
+    {"id":"accent","type":"color","label":"Accent","default":"#FF6A3D"},
+    {"id":"c5Title","type":"string","label":"Change 5 headline","default":"Search finds text inside PDFs","maxLength":34},
+    {"id":"c5Fact","type":"string","label":"Change 5 fact","default":"Up to 200 pages per file","maxLength":30},
+    {"id":"c5Shot","type":"string","label":"Change 5 screenshot","default":"shots/placeholder.svg"},
+    {"id":"c4Title","type":"string","label":"Change 4 headline","default":"Share a note with a link","maxLength":34},
+    {"id":"c4Fact","type":"string","label":"Change 4 fact","default":"View-only or edit access","maxLength":30},
+    {"id":"c4Shot","type":"string","label":"Change 4 screenshot","default":"shots/placeholder.svg"},
+    {"id":"c3Title","type":"string","label":"Change 3 headline","default":"Dark mode follows your system","maxLength":34},
+    {"id":"c3Fact","type":"string","label":"Change 3 fact","default":"Mac, Windows and web","maxLength":30},
+    {"id":"c3Shot","type":"string","label":"Change 3 screenshot","default":"shots/placeholder.svg"},
+    {"id":"c2Title","type":"string","label":"Change 2 headline","default":"Offline edits sync on reconnect","maxLength":34},
+    {"id":"c2Fact","type":"string","label":"Change 2 fact","default":"No more conflict copies","maxLength":30},
+    {"id":"c2Shot","type":"string","label":"Change 2 screenshot","default":"shots/placeholder.svg"},
+    {"id":"c1Title","type":"string","label":"Change 1 headline","default":"Notes open twice as fast","maxLength":34},
+    {"id":"c1Fact","type":"string","label":"Change 1 fact","default":"Median open time 0.4 s","maxLength":30},
+    {"id":"c1Shot","type":"string","label":"Change 1 screenshot","default":"shots/placeholder.svg"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Changelog Countdown Film</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ink: #0e1116;
+        --paper: #f4efe6;
+        --muted: #8a8f98;
+      }
+      body {
+        margin: 0;
+        background: var(--ink);
+        color: var(--paper);
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--ink);
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+      }
+      /* the vertical rule that ties every card together */
+      .rail {
+        position: absolute;
+        left: 8%;
+        top: 0;
+        bottom: 0;
+        width: 6px;
+        background: var(--accent);
+      }
+      .intro,
+      .outro {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding-left: 14%;
+        gap: 28px;
+      }
+      .intro .product,
+      .outro .product {
+        font-size: 64px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      .intro .release {
+        font-size: 150px;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.03em;
+        color: var(--accent);
+      }
+      .intro .kicker {
+        font-size: 48px;
+        color: var(--muted);
+      }
+      .card {
+        display: grid;
+        grid-template-columns: 30% 1fr;
+        align-items: center;
+        padding: 0 6% 0 10%;
+        gap: 4%;
+      }
+      .num {
+        font-size: 420px;
+        font-weight: 800;
+        line-height: 0.8;
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+        text-align: center;
+      }
+      .body {
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+        min-width: 0;
+      }
+      .shot {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        object-position: top left;
+        border-radius: 18px;
+        border: 2px solid rgba(244, 239, 230, 0.18);
+        background: #1a1f27;
+      }
+      .title {
+        font-size: 64px;
+        font-weight: 750;
+        line-height: 1.05;
+        letter-spacing: -0.015em;
+      }
+      .fact {
+        align-self: flex-start;
+        font-size: 34px;
+        padding: 12px 22px;
+        border-radius: 999px;
+        border: 2px solid var(--accent);
+        color: var(--paper);
+      }
+      .outro .url {
+        font-size: 84px;
+        font-weight: 750;
+        color: var(--accent);
+        letter-spacing: -0.02em;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="countdown" data-start="0" data-width="1920" data-height="1080" data-duration="24">
+      <div class="rail" id="rail"></div>
+
+      <section class="clip intro" id="intro" data-start="0" data-duration="3">
+        <div class="product" id="intro-product" data-var-text="product">Acme Notes</div>
+        <div class="release" id="intro-release" data-var-text="release">Version 4.2</div>
+        <div class="kicker" id="intro-kicker" data-var-text="kicker">5 changes worth your next login</div>
+      </section>
+
+      <section class="clip card" id="c5" data-start="3" data-duration="3.5">
+        <div class="num" id="c5-num">5</div>
+        <div class="body">
+          <img class="shot" id="c5-shot" data-var-src="c5Shot" src="shots/placeholder.svg" alt="" />
+          <div class="title" id="c5-title" data-var-text="c5Title">Search finds text inside PDFs</div>
+          <div class="fact" id="c5-fact" data-var-text="c5Fact">Up to 200 pages per file</div>
+        </div>
+      </section>
+      <section class="clip card" id="c4" data-start="6.5" data-duration="3.5">
+        <div class="num" id="c4-num">4</div>
+        <div class="body">
+          <img class="shot" id="c4-shot" data-var-src="c4Shot" src="shots/placeholder.svg" alt="" />
+          <div class="title" id="c4-title" data-var-text="c4Title">Share a note with a link</div>
+          <div class="fact" id="c4-fact" data-var-text="c4Fact">View-only or edit access</div>
+        </div>
+      </section>
+      <section class="clip card" id="c3" data-start="10" data-duration="3.5">
+        <div class="num" id="c3-num">3</div>
+        <div class="body">
+          <img class="shot" id="c3-shot" data-var-src="c3Shot" src="shots/placeholder.svg" alt="" />
+          <div class="title" id="c3-title" data-var-text="c3Title">Dark mode follows your system</div>
+          <div class="fact" id="c3-fact" data-var-text="c3Fact">Mac, Windows and web</div>
+        </div>
+      </section>
+      <section class="clip card" id="c2" data-start="13.5" data-duration="3.5">
+        <div class="num" id="c2-num">2</div>
+        <div class="body">
+          <img class="shot" id="c2-shot" data-var-src="c2Shot" src="shots/placeholder.svg" alt="" />
+          <div class="title" id="c2-title" data-var-text="c2Title">Offline edits sync on reconnect</div>
+          <div class="fact" id="c2-fact" data-var-text="c2Fact">No more conflict copies</div>
+        </div>
+      </section>
+      <section class="clip card" id="c1" data-start="17" data-duration="4">
+        <div class="num" id="c1-num">1</div>
+        <div class="body">
+          <img class="shot" id="c1-shot" data-var-src="c1Shot" src="shots/placeholder.svg" alt="" />
+          <div class="title" id="c1-title" data-var-text="c1Title">Notes open twice as fast</div>
+          <div class="fact" id="c1-fact" data-var-text="c1Fact">Median open time 0.4 s</div>
+        </div>
+      </section>
+
+      <section class="clip outro" id="outro" data-start="21" data-duration="3">
+        <div class="product" id="outro-product" data-var-text="product">Acme Notes</div>
+        <div class="url" id="outro-url" data-var-text="url">acme.example/changelog</div>
+      </section>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const IN = "expo.out";
+      const OUT = "power2.in";
+
+      tl.fromTo("#rail", { scaleY: 0.35, transformOrigin: "50% 0%" }, { scaleY: 1, duration: 0.8, ease: IN }, 0);
+      // Product and release are already on screen at 0 s: frame 0 is the thumbnail.
+      tl.fromTo("#intro-release", { scale: 0.94, transformOrigin: "0% 50%" }, { scale: 1, duration: 0.9, ease: IN }, 0);
+      tl.fromTo("#intro-kicker", { x: -60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, ease: IN }, 0.35);
+      tl.to(["#intro-product", "#intro-release", "#intro-kicker"], { x: 60, opacity: 0, duration: 0.35, ease: OUT, stagger: 0.05 }, 2.55);
+
+      // Each card: the numeral drops in, the screenshot slides up, then the words.
+      // The card leaves 0.35 s before its slot ends so the next numeral lands on a clean frame.
+      const cards = [
+        ["c5", 3, 3.5],
+        ["c4", 6.5, 3.5],
+        ["c3", 10, 3.5],
+        ["c2", 13.5, 3.5],
+        ["c1", 17, 4],
+      ];
+      for (const [id, start, len] of cards) {
+        tl.fromTo(`#${id}-num`, { y: -140, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: "back.out(1.6)" }, start);
+        tl.fromTo(`#${id}-shot`, { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: IN }, start + 0.15);
+        tl.fromTo(`#${id}-title`, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: IN }, start + 0.35);
+        tl.fromTo(`#${id}-fact`, { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(2)" }, start + 0.6);
+        tl.to(`#${id}-shot`, { scale: 1.035, duration: len - 1.2, ease: "none", transformOrigin: "0% 0%" }, start + 0.75);
+        tl.to([`#${id}-num`, `#${id}-shot`, `#${id}-title`, `#${id}-fact`], { y: -40, opacity: 0, duration: 0.3, ease: OUT, stagger: 0.03 }, start + len - 0.35);
+      }
+
+      tl.fromTo(["#outro-product", "#outro-url"], { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: IN, stagger: 0.15 }, 21.1);
+
+      window.__timelines["countdown"] = tl;
+    </script>
+  </body>
+</html>
