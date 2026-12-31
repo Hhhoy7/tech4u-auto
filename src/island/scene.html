@@ -1,0 +1,81 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:T;src:url(../../fonts/Tajawal-Bold.ttf)}@font-face{font-family:M;src:url(../../fonts/Tajawal-Medium.ttf)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#05060a;color:#fff;font-family:T}
+#s{position:relative;width:1080px;height:1920px;overflow:hidden}
+div,img{box-sizing:border-box}.a{position:absolute}
+.full{left:0;top:0;width:1080px;height:1920px;object-fit:cover}
+.h{left:0;width:1080px;text-align:center;white-space:nowrap;line-height:1.45}
+.h span{display:inline-block}
+.gold{background:linear-gradient(180deg,#fff3c4 25%,#eab84e 55%,#a5721f 82%);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 10px 22px rgba(0,0,0,.85))}
+.white{text-shadow:0 6px 28px rgba(0,0,0,.95)}
+.card{border-radius:44px;background:rgba(12,14,22,.82);border:2px solid rgba(234,184,78,.55);box-shadow:0 30px 70px rgba(0,0,0,.55)}
+</style></head><body><div id="s"></div><script>
+const S=document.getElementById('s'),P='../../output/island/';let D,pool={},jobs=[],z=0;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),p=(t,a,d)=>cl((t-a)/d),eo=x=>1-Math.pow(1-x,4),back=x=>{const c=1.9;x-=1;return 1+x*x*((c+1)*x+c)},lerp=(a,b,x)=>a+(b-a)*x;
+function el(id,cls,tag='div'){let e=pool[id];if(!e){e=document.createElement(tag);pool[id]=e}e.className='a '+cls;e.style.cssText='';e.style.zIndex=++z;S.appendChild(e);return e}
+const css=(e,o)=>Object.assign(e.style,o);
+function img(id,src,o={}){const e=el(id,'full','img');if(e.getAttribute('src')!==src){e.setAttribute('src',src);jobs.push(e.decode())}css(e,o);return e}
+const still=(id,n,scale,x=0,y=0,filter='none',origin='50% 55%')=>img(id,P+n+'.jpg',{transform:`translate(${x}px,${y}px) scale(${scale})`,filter,transformOrigin:origin});
+const clip=(id,n,sec,scale=1,filter='none',x=0)=>img(id,P+`f/${n}/${String(cl(Math.floor(sec*30),0,119)+1).padStart(3,'0')}.jpg`,{transform:`translateX(${x}px) scale(${scale})`,filter});
+function shade(id,bg){const e=el(id,'full');css(e,{background:bg});return e}
+const hdr=()=>shade('topsh','linear-gradient(180deg,rgba(0,0,0,.82),rgba(0,0,0,.35) 26%,transparent 40%,transparent 72%,rgba(0,0,0,.6))');
+function title(id,str,y,size,t,at,cls='gold',rot=0){if(t<at)return;const e=el(id,'h '+cls),k=p(t,at,.42);e.innerHTML='<span></span>';const s=e.firstChild;s.textContent=str;
+ css(e,{top:y+'px',fontSize:size+'px'});const w=s.offsetWidth;if(w>990)e.style.fontSize=(size*990/w)+'px';
+ css(e,{opacity:cl(k*2.5),transform:`translateY(${(1-eo(k))*80}px) scale(${lerp(1.28,1,eo(k))+.015*p(t,at+.4,3)}) rotate(${rot}deg)`,filter:k<1?`blur(${(1-k)*12}px)`:''});return e}
+function box(id,x,y,w,h,t,at,from=900,html=''){if(t<at)return;const e=el(id,'card'),k=back(p(t,at,.45));css(e,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',transform:`translateX(${(1-k)*from}px)`});e.innerHTML=html;return e}
+const CUTS=[5.86,10.25,17,19.5,23.5,28.2,34.4,41.1,47.2];
+const pic=(id,n,t,a,b,s0,s1,f='none',x=0,y=0)=>still(id,n,lerp(s0,s1,p(t,a,b-a)),x,y,f);
+const svg=(id,html)=>{const e=el(id,'full');e.innerHTML=`<svg width="1080" height="1920" viewBox="0 0 1080 1920" style="direction:ltr">${html}</svg>`;return e};
+function stamp(id,str,y,size,t,at,color,rot){if(t<at)return;const k=back(p(t,at,.3)),e=el(id,'h');e.innerHTML=`<span style="border:12px solid ${color};border-radius:30px;padding:0 50px;color:${color};background:rgba(0,0,0,.55);font-size:${size}px">${str}</span>`;css(e,{top:y+'px',transform:`scale(${lerp(2.2,1,cl(k))}) rotate(${rot}deg)`,opacity:p(t,at,.1)})}
+const shake=(t,at,d=.45,a=28)=>t>=at&&t<at+d?[Math.sin(t*97)*a*(1-(t-at)/d),Math.cos(t*83)*a*(1-(t-at)/d)]:[0,0];
+const year=(t,y,at)=>title('yr'+y,String(y),130,230,t,at);
+const XY=(lon,lat)=>[(lon-66)*31+40,(34-lat)*34+430];
+const poly=pts=>pts.map(q=>XY(...q).join(',')).join(' ');
+function map(t){const k=eo(p(t,8.2,1.2)),[x,y]=XY(92.24,11.57);
+ const india=[[66,25],[70,23],[69,22],[72.8,21],[73,17],[75,12],[77.5,8],[79.8,10.3],[80.3,15.5],[85,19.7],[87,21.5],[89,22],[91,23],[92,21],[94,19],[94.3,16],[97.5,16.5],[98.5,10],[99,7],[104,7],[104,34],[66,34]];
+ const isl=[[92.9,13.3],[92.8,12.6],[92.7,12],[92.7,11.6],[92.5,10.7],[93,9.2],[93.8,7.1]].map(q=>{const [a,b]=XY(...q);return `<ellipse cx="${a}" cy="${b}" rx="8" ry="17" fill="#8fb37a"/>`}).join('');
+ const s=1+1.9*k;
+ svg('map',`<rect width="1080" height="1920" fill="#0a2138"/><g transform="translate(${lerp(0,540-x*s,k)} ${lerp(0,960-y*s,k)}) scale(${lerp(1,s,k)})"><polygon points="${poly(india)}" fill="#26452f" stroke="#cfe3c4" stroke-width="3"/>${isl}<circle cx="${x}" cy="${y}" r="${12/ lerp(1,s,k)*1.6}" fill="#ff4d5e"/><circle cx="${x}" cy="${y}" r="${(20+((t*1.6)%1)*60)/lerp(1,s,k)}" fill="none" stroke="#ff4d5e" stroke-width="${5/lerp(1,s,k)}" opacity="${1-(t*1.6)%1}"/></g>`);
+ if(t<9){const [a,b]=XY(78,22),e=title('in','الهند',b-70,110,t,6.0,'white');if(e)e.style.width=(2*a)+'px';title('bg','خليج البنغال',1230,96,t,7.7,'white')}
+ title('nm','سنتينل الشمالية',150,140,t,6.3);if(t>=9)title('in2','تتبع الهند',1500,130,t,9.0,'white')}
+function scene(t){
+ if(t<5.86){const [sx,sy]=shake(t,1.72);pic('a','isle',t,0,5.86,1.55,1.02,'none',sx,sy);hdr();
+  if(t<3.44){title('h1','فيه جزيرة على الأرض…',160,100,t,.05,'white');stamp('h2','ممنوع تقرب منها!',330,120,t,1.72,'#ff4d5e',-4)}
+  else{shade('d','rgba(0,0,0,.4)');title('h3','واللي يدخلها',170,140,t,3.45,'white');title('h4','ممكن ما يرجع',380,170,t,4.4)}}
+ else if(t<10.25){map(t)}
+ else if(t<17){pic('b','isle',t,10.25,17,1.1,1.5,'brightness(.55) saturate(.8)');hdr();
+  title('c1','سكانها معزولين',170,140,t,10.32);title('c2','عن العالم',370,120,t,11.36,'white');
+  if(t>=12.2){title('c3','محد يعرف عددهم!',640,110,t,12.2,'white');
+   const n=t<16?Math.round(lerp(15,500,p(t,15.7,.5))):500;title('c4',t<15.1?'؟؟؟':String(n),860,360,t,14.1);
+   if(t>=15.7)title('c5','التقديرات من 15 إلى 500',1330,80,t,15.8,'white')}}
+ else if(t<19.5){pic('w','boat',t,17,19.5,1.5,1.8,'hue-rotate(10deg) brightness(.6)',Math.sin(t*9)*30,-250);year(t,2004,17.02);
+  const path=(y,a,c,o)=>{let d=`M0 1920L0 ${y}`;for(let x=0;x<=1080;x+=30)d+=`L${x} ${y+Math.sin(x/130+t*c)*a}`;return `<path d="${d}L1080 1920Z" fill="#0d4f73" opacity="${o}"/>`};
+  const r=eo(p(t,18,1.2));svg('wv',path(lerp(2000,1000,r),90,7,.75)+path(lerp(2100,1250,r),70,-9,.9));title('ts','تسونامي!',560,220,t,18.32,'white')}
+ else if(t<23.5){const [sx,sy]=shake(t,22.6);pic('hl','heli',t,19.5,23.5,1.04,1.22,'none',sx,sy+Math.sin(t*3)*8);hdr();year(t,2004,19.5);
+  if(t<21.9)title('r1','راحت مروحية تتطمن عليهم',1500,100,t,19.55,'white');else title('r2','استقبلوها بالسهام!',1480,150,t,22.0);
+  if(t>=22.6){let a='';for(let i=0;i<5;i++){const k=p(t,22.6+i*.08,.55);if(k<=0||k>=1)continue;const x=lerp(120+i*200,470+i*40,k),y=lerp(1750,520,k),ang=Math.atan2(520-1750,470+i*40-120-i*200)*180/Math.PI;a+=`<g transform="translate(${x} ${y}) rotate(${ang})"><rect x="-90" y="-4" width="180" height="8" fill="#1c120a"/><path d="M90 -18L130 0L90 18Z" fill="#111"/><path d="M-90 -20L-55 0L-90 20Z" fill="#7a5433"/></g>`}css(svg('ar',a),{zIndex:2})}}
+ else if(t<28.2){const [sx,sy]=shake(t,27.36);pic('bt','boat',t,23.5,28.2,1.02,1.28,'none',sx+Math.sin(t*2)*10,sy);hdr();year(t,2006,23.55);
+  title('f1','صيادين انجرف قاربهم',520,110,t,24.72,'white');stamp('f2','وانقتلوا',760,170,t,27.36,'#ff4d5e',-5)}
+ else if(t<34.4){pic('cv','boat',t,28.2,34.4,1.9,1.25,'brightness(.75) hue-rotate(-12deg)',0,-120);hdr();year(t,2018,28.25);
+  title('s1','شاب أمريكي تسلل لها…',520,100,t,29.68,'white');if(t>=31.56){shade('rd','rgba(60,0,0,.45)');stamp('s2','وما رجع!',760,190,t,31.6,'#ff4d5e',-5);title('s3','وجثته للحين ما انجابت',1150,96,t,32.52,'white')}}
+ else if(t<41.1){pic('pc','isle',t,34.4,41.1,1.9,2.15,'brightness(.9) saturate(1.15)',0,-60);hdr();
+  if(t<35.45){shade('dk','rgba(0,0,0,.55)');title('g0','بس الغريب!',760,230,t,34.45)}else{year(t,1991,35.5);
+   let c='';for(let i=0;i<5;i++){const k=p(t,38.56+i*.14,.6);if(k<=0)continue;const x=170+i*185,y=lerp(-150,1450+(i%2)*90,back(k)),r=i*47;c+=`<g transform="translate(${x} ${y}) rotate(${r*(1-k)})"><circle r="92" fill="#6b4423" stroke="#2e1c0d" stroke-width="10"/><path d="M-70 -30Q0 -100 70 -30" stroke="#8d6238" stroke-width="12" fill="none"/><circle cx="-24" cy="4" r="12" fill="#24150a"/><circle cx="24" cy="4" r="12" fill="#24150a"/><circle cx="0" cy="40" r="12" fill="#24150a"/></g>`}svg('co',c);
+   title('g1','فريق هندي قدّم لهم',480,100,t,37.56,'white');title('g2','جوز الهند',660,180,t,38.8);stamp('g3','وأخذوه بسلام',950,130,t,39.72,'#63e08a',-3)}}
+ else if(t<47.2){pic('ex','isle',t,41.1,47.2,1.0,1.06,'brightness(.7)');hdr();
+  const k=eo(p(t,41.2,1.4)),C=2*Math.PI*470;svg('cir',`<circle cx="540" cy="930" r="470" fill="rgba(255,60,80,${.16*k+.05*Math.sin(t*6)*k})" stroke="#ff4d5e" stroke-width="14" stroke-dasharray="${C*k} ${C}" transform="rotate(-90 540 930)"/>`);
+  title('x1','الحكومة تمنع الاقتراب',140,100,t,41.15,'white');title('x2','5 كيلومتر',290,190,t,42.88);
+  if(t>=44.05){title('x3','لأن أي مرض بسيط منّا',1450,92,t,44.1,'white');title('x4','ممكن يقضي عليهم',1620,120,t,45.84)}}
+ else{pic('q','heli',t,47.2,52.6,1.25,1.05,'brightness(.45) blur(4px)');hdr();
+  title('q1','لو وصلت قربها…',300,130,t,47.22,'white');
+  const b=(id,x,str,bg,at,col)=>{if(t<at)return;const e=el(id,''),k=back(p(t,at,.4));css(e,{left:x+'px',top:'760px',width:'440px',height:'230px',borderRadius:'50px',background:bg,color:col,fontSize:'130px',textAlign:'center',lineHeight:'230px',transform:`scale(${k*(1+.04*Math.sin(t*7+x))})`});e.textContent=str};
+  b('b1',560,'تنزل؟','linear-gradient(180deg,#ffe39a,#d99f35)',48.6,'#171006');b('b2',80,'ترجع؟','linear-gradient(180deg,#ff6b78,#c42638)',49.04,'#fff');
+  title('q3','اكتب بالتعليقات!',1200,140,t,50.05);if(t>=50.3){const y=1500+Math.sin(t*9)*30;svg('dn',`<path d="M480 ${y}L540 ${y+80}L600 ${y}" fill="none" stroke="#eab84e" stroke-width="22" stroke-linecap="round"/>`)}}
+}
+window.init=d=>{D=d};
+window.render=async t=>{S.textContent='';z=0;jobs=[];scene(t);
+ for(const c of CUTS){const k=(t-c)/.22;if(k>=0&&k<1)shade('fl','radial-gradient(circle,rgba(255,236,190,.95),rgba(234,160,60,.55))').style.opacity=(1-k)*.85}
+ shade('vg','radial-gradient(ellipse at 50% 50%,transparent 58%,rgba(0,0,0,.55))');
+ css(el('bar',''),{left:0,top:'1906px',height:'14px',width:(1080*t/D.total)+'px',background:'#eab84e'});
+ await Promise.all(jobs)};
+</script></body></html>
