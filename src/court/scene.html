@@ -1,0 +1,78 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:T;src:url(../../fonts/Tajawal-Bold.ttf)}@font-face{font-family:M;src:url(../../fonts/Tajawal-Medium.ttf)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#05060a;color:#fff;font-family:T}
+#s{position:relative;width:1080px;height:1920px;overflow:hidden}
+div,img{box-sizing:border-box}.a{position:absolute}
+.full{left:0;top:0;width:1080px;height:1920px;object-fit:cover}
+.h{left:0;width:1080px;text-align:center;white-space:nowrap;line-height:1.45}
+.h span{display:inline-block}
+.gold{background:linear-gradient(180deg,#fff3c4 25%,#eab84e 55%,#a5721f 82%);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 10px 22px rgba(0,0,0,.85))}
+.white{text-shadow:0 6px 28px rgba(0,0,0,.95)}
+.card{border-radius:44px;background:rgba(12,14,22,.82);border:2px solid rgba(234,184,78,.55);box-shadow:0 30px 70px rgba(0,0,0,.55)}
+</style></head><body><div id="s"></div><script>
+const S=document.getElementById('s'),P='';let D,pool={},jobs=[],z=0;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),p=(t,a,d)=>cl((t-a)/d),eo=x=>1-Math.pow(1-x,4),back=x=>{const c=1.9;x-=1;return 1+x*x*((c+1)*x+c)},lerp=(a,b,x)=>a+(b-a)*x;
+function el(id,cls,tag='div'){let e=pool[id];if(!e){e=document.createElement(tag);pool[id]=e}e.className='a '+cls;e.style.cssText='';e.style.zIndex=++z;S.appendChild(e);return e}
+const css=(e,o)=>Object.assign(e.style,o);
+function img(id,src,o={}){const e=el(id,'full','img');if(e.getAttribute('src')!==src){e.setAttribute('src',src);jobs.push(e.decode())}css(e,o);return e}
+
+function shade(id,bg){const e=el(id,'full');css(e,{background:bg});return e}
+const shake=(t,at,d=.45,a=28)=>t>=at&&t<at+d?[Math.sin(t*97)*a*(1-(t-at)/d),Math.cos(t*83)*a*(1-(t-at)/d)]:[0,0];
+function title(id,str,y,size,t,at,cls='gold',rot=0){if(t<at)return;const e=el(id,'h '+cls),k=p(t,at,.32);e.innerHTML='<span></span>';const s=e.firstChild;s.textContent=str;
+ css(e,{top:y+'px',fontSize:size+'px',zIndex:50+z});const w=s.offsetWidth;if(w>980)e.style.fontSize=(size*980/w)+'px';
+ css(e,{opacity:cl(k*2.5),transform:`translateY(${(1-eo(k))*70}px) scale(${lerp(1.3,1,eo(k))+.012*p(t,at+.3,3)}) rotate(${rot}deg)`,filter:k<1?`blur(${(1-k)*10}px)`:''});return e}
+const svg=(id,html)=>{const e=el(id,'full');e.innerHTML=`<svg width="1080" height="1920" viewBox="0 0 1080 1920" style="direction:ltr">${html}</svg>`;return e};
+function stamp(id,str,y,size,t,at,color,rot){if(t<at)return;const k=back(p(t,at,.3)),e=el(id,'h');e.innerHTML=`<span style="border:12px solid ${color};border-radius:30px;padding:0 50px;color:${color};background:rgba(0,0,0,.62);font-size:${size}px">${str}</span>`;css(e,{top:y+'px',transform:`scale(${lerp(2.2,1,cl(k))}) rotate(${rot}deg)`,opacity:p(t,at,.1),zIndex:60+z})}
+
+const G='#F2B949',R='#E11D62',PU='#28204A';
+function bg(t,a,h){let g='';for(let i=0;i<28;i++){const x=(i*397)%1080,y=((i*641-t*(40+i%5*22))%2000+2000)%2000-40;g+=`<circle cx="${x}" cy="${y}" r="${4+i%4*3}" fill="${h}" opacity="${.16+(i%3)*.08}"/>`}
+ for(let i=0;i<10;i++){const an=i*36+t*9;g+=`<path d="M540 960L${540+1500*Math.cos(an*Math.PI/180)} ${960+1500*Math.sin(an*Math.PI/180)}L${540+1500*Math.cos((an+11)*Math.PI/180)} ${960+1500*Math.sin((an+11)*Math.PI/180)}Z" fill="${h}" opacity=".06"/>`}
+ svg('bg',`<rect width="1080" height="1920" fill="${a}"/>${g}`)}
+const T=(s,x,y,size,fill='#fff')=>`<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" font-family="T" text-anchor="middle" style="direction:rtl">${s}</text>`;
+// مطرقة القاضي: تنزل عند at
+function gavel(t,at,x,y,s=1){const k=p(t,at-.22,.22),a=t<at?lerp(-70,0,k*k):-14*Math.sin(Math.min(1,(t-at)*4)*Math.PI);let ring='';if(t>=at&&t<at+.6){const q=(t-at)/.6;ring=`<circle cx="${x-200*s}" cy="${y+100*s}" r="${60+q*380}" fill="none" stroke="${G}" stroke-width="${14*(1-q)}" opacity="${1-q}"/>`}
+ svg('gv',`${ring}<g transform="translate(${x} ${y}) scale(${s})"><g transform="translate(170 40) rotate(${a})"><rect x="-330" y="-22" width="340" height="44" rx="20" fill="#a86a33" stroke="#3a2010" stroke-width="8"/><g transform="translate(-370 0)"><rect x="-75" y="-140" width="150" height="260" rx="34" fill="#c4813f" stroke="#3a2010" stroke-width="10"/><rect x="-75" y="-90" width="150" height="34" fill="${G}"/><rect x="-75" y="40" width="150" height="34" fill="${G}"/></g></g><rect x="-330" y="175" width="260" height="55" rx="20" fill="#7a4a22" stroke="#3a2010" stroke-width="9"/></g>`)}
+// المتهم: فقاعة محادثة
+function bubble(t,x,y,s,shk=0,rot=0){const j=shk?Math.sin(t*55)*shk:0;return `<g transform="translate(${x+j} ${y+Math.sin(t*3)*10}) rotate(${rot}) scale(${s})"><path d="M-270 -150Q-270 -200 -220 -200H220Q270 -200 270 -150V90Q270 140 220 140H-90L-190 230L-170 140H-220Q-270 140 -270 90Z" fill="#fff" stroke="${R}" stroke-width="12"/>${T('دقيقة',0,-60,104,'#1b1430')}${T('يا غالي ⏳',0,60,92,'#1b1430')}</g>`}
+function cage(t,open=0){let b='';for(let i=0;i<8;i++){const x=150+i*111.5+(i<4?-1:1)*open*620;b+=`<rect x="${x-13}" y="730" width="26" height="760" rx="13" fill="#9aa0b4" stroke="#40455a" stroke-width="6"/>`}
+ return b+`<g opacity="${1-open}"><rect x="110" y="700" width="860" height="56" rx="20" fill="#5b6077"/><rect x="110" y="1470" width="860" height="70" rx="20" fill="#5b6077"/></g>`}
+const card=(x,y,w,h,fill,at,t,inner,from=700)=>{if(t<at)return '';const k=back(p(t,at,.38));return `<g transform="translate(${x+(1-k)*from} ${y})"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="44" fill="${fill}"/>${inner}</g>`};
+const coin=(x,y,r,rot=0)=>`<g transform="translate(${x} ${y}) rotate(${rot})"><circle r="${r}" fill="${G}" stroke="#8a6416" stroke-width="${r*.12}"/>${T('$',0,r*.38,r*1.15,'#5a3f08')}</g>`;
+const logo=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-130" y="-130" width="260" height="260" rx="70" fill="${PU}" stroke="${G}" stroke-width="12"/>${T('س',0,55,190,G)}<circle cx="85" cy="-85" r="26" fill="${R}"/></g>`;
+function scene(t){
+ if(t<1.2){bg(t,'#1c0a12',R);const [sx,sy]=shake(t,.6,.5,34);gavel(t,.6,680+sx,900+sy,1.25);title('a1','محكمة!',220,300,t,.55)}
+ else if(t<4.5){bg(t,'#150f2e','#8f7bff');svg('df',cage(t)+bubble(t,540,1100,back(p(t,1.3,.5))*1.15));title('b1','المتهم:',170,150,t,1.3,'white');title('b2','«دقيقة يا غالي»',380,140,t,2.9)}
+ else if(t<7.6){bg(t,'#2a0710',R);const lose=t>=6.75,hp=1-p(t,5.4,1.35);const [sx,sy]=shake(t,6.75,.5,30);
+  svg('pl',`<g transform="translate(${sx} ${sy+Math.sin(t*4)*8})"><path d="M330 960Q200 960 160 1200Q130 1420 260 1420Q330 1420 400 1300H680Q750 1420 820 1420Q950 1420 920 1200Q880 960 750 960Z" fill="#2b2f45" stroke="${lose?R:'#8f7bff'}" stroke-width="14"/><path d="M330 1070V1190M270 1130H390" stroke="#fff" stroke-width="34" stroke-linecap="round"/><circle cx="740" cy="1090" r="30" fill="${R}"/><circle cx="810" cy="1150" r="30" fill="${G}"/></g><rect x="240" y="780" width="600" height="60" rx="30" fill="#3b2030"/><rect x="240" y="780" width="${600*hp}" height="60" rx="30" fill="${hp>.4?'#4ade80':R}"/>`);
+  title('c1','التهمة:',170,150,t,4.55,'white');title('c2','ضيّعت الجولة الأخيرة!',390,120,t,5.45);if(lose)stamp('c3','خسرت!',1480,170,t,6.75,R,-7)}
+ else if(t<10.7){const k=p(t,9.3,1.3);const sky=k<.33?'#7a3218':k<.72?'#0a0f2c':'#3d5a86';bg(t,sky,k<.33?G:'#cfe0ff');
+  const a=t*720;svg('ck',`<circle cx="540" cy="1150" r="310" fill="#141024" stroke="${G}" stroke-width="22"/>${[...Array(12)].map((_,i)=>`<rect x="534" y="862" width="12" height="44" fill="#fff" transform="rotate(${i*30} 540 1150)"/>`).join('')}<path d="M540 1150V900" stroke="#fff" stroke-width="18" stroke-linecap="round" transform="rotate(${a%360} 540 1150)"/><path d="M540 1150V990" stroke="${R}" stroke-width="28" stroke-linecap="round" transform="rotate(${(a/12)%360} 540 1150)"/><circle cx="540" cy="1150" r="26" fill="${G}"/>${coin(200,1600,90,t*90)}${coin(880,1620,70,-t*120)}`);
+  title('d1','ناطر شداته…',180,150,t,8.48,'white');title('d2',t<9.8?'من المغرب':'للفجر!',400,190,t,t<9.8?9.35:9.8)}
+ else if(t<14.8){bg(t,'#072b24','#38d9a9');const gone=p(t,13.9,.5);
+  const m=(y,at,s,me)=>card(me?660:420,y,me?560:620,150,me?'#2b9d77':'#fff',at,t,T(s,0,24,66,me?'#fff':'#10231d'),me?600:-600);
+  svg('ch',`<rect x="80" y="620" width="920" height="1150" rx="60" fill="#0d1b18" stroke="#38d9a9" stroke-width="10"/><g opacity="${1-gone}">${m(790,10.75,'حوّلت؟',0)}${m(990,11.5,'إي حوّلت ✓',1)}${m(1190,12.8,'ابعتلي الإشعار',0)}${m(1390,13.25,'تفضل 🧾',1)}</g>${t>=14.0?T('آخر ظهور: من زمان…',540,1220,70,'#8aa39b'):''}`);
+  title('e1','وقالت للتاني…',180,130,t,10.75,'white');if(t>=13.9)stamp('e2','واختفت!',360,170,t,13.9,R,-5)}
+ else if(t<18){bg(t,'#150f2e','#8f7bff');const n=t>=16.2;svg('df',cage(t)+bubble(t,540,1100,n?1:1.15,n?14:0)+(n?[0,1,2].map(i=>`<circle cx="${250+i*40}" cy="${860+((t*260+i*90)%220)}" r="16" fill="#7cc4ff"/>`).join(''):''));
+  if(!n)title('f1','عندك شي تقوليه؟',250,130,t,14.85,'white');else{title('f2','دقيقة يا سيدي',200,140,t,16.22,'white');title('f3','القاضي…',420,150,t,16.95,'white')}}
+ else if(t<19.1){bg(t,'#3a0512',R);const [sx,sy]=shake(t,18.05,.6,44);gavel(t,18.05,680+sx,1050+sy,1.25);title('g1','ولا دقيقة!',230,240,t,18.0)}
+ else if(t<21.8){bg(t,'#1c0a12',G);const fly=p(t,21.0,.7);svg('ex',bubble(t,540+fly*fly*1100,1200-fly*fly*900,1-fly*.6,0,fly*200));title('h1','حكمت المحكمة:',200,130,t,19.15,'white');stamp('h2','نفي مؤبد!',500,200,t,20.3,R,-8)}
+ else if(t<28.28){bg(t,'#141028',G);const open=eo(p(t,21.8,.7));
+  let s=cage(t,open)+logo(540,t<23.8?1050:720,back(p(t,21.95,.55))*(t<23.8?1.6:.9));
+  if(t>=23.84){s+=card(540,1020,820,150,'#fff',23.84,t,T('١. تختار',0,28,84,PU))+card(540,1210,820,150,G,24.52,t,T('٢. شام كاش · سيريتل كاش',0,22,64,PU),-700)+card(540,1400,820,150,'#4ade80',26.9,t,T('٣. يوصلك تلقائي ⚡',0,26,76,'#0b2416'))}
+  svg('sh',s);title('i0','ويحل محلها',150,100,t,21.9,'white');title('i1','سوريا ستوري',300,200,t,22.72);if(t>=26.9)title('i2','24 ساعة',1590,120,t,27.44,'white')}
+ else if(t<31.08){bg(t,'#0d2417','#4ade80');let s=`<rect x="290" y="1150" width="500" height="340" rx="50" fill="${PU}" stroke="${G}" stroke-width="14"/><rect x="630" y="1260" width="190" height="120" rx="30" fill="${G}"/><circle cx="690" cy="1320" r="22" fill="${PU}"/>`;
+  for(let i=0;i<7;i++){const k=p(t,29.75+i*.1,.55);if(t>=29.75+i*.1&&k<1)s+=coin(lerp(120+i*140,500,k),lerp(720,1180,k*k),60,k*360)}
+  svg('wl',s);title('j1','ما تنفّذ طلبك؟',220,140,t,28.35,'white');title('j2','رصيدك بيرجع!',460,180,t,29.72);if(t>=30.3)stamp('j3','لمحفظتك ✓',1600,100,t,30.3,'#4ade80',-3)}
+ else{bg(t,'#141028',R);const k=back(p(t,32.5,.45));svg('en',logo(540,760,back(p(t,31.1,.5))*1.2));
+  title('k1',t<32.4?'رُفعت الجلسة':'روح اشحن!',220,t<32.4?150:200,t,t<32.4?31.1:32.45,t<32.4?'white':'gold');
+  title('k2','سوريا ستوري',990,150,t,31.4);const u=title('k3','syristore.com',1220,120,t,31.8,'white');if(u)u.firstChild.dir='ltr';
+  const w=title('k4','+963 984 756 380',1470,84,t,32.9,'white');if(w)w.firstChild.dir='ltr';title('k5','واتساب',1400,56,t,32.9,'white')}
+}
+const CUTS=[1.2,4.5,7.6,10.7,14.8,18,19.1,21.8,28.28,31.08];
+window.init=d=>{D=d};
+window.render=async t=>{S.textContent='';z=0;jobs=[];scene(t);
+ for(const c of CUTS){const k=(t-c)/.22;if(k>=0&&k<1)shade('fl','radial-gradient(circle,rgba(255,255,255,.9),rgba(160,190,255,.35))').style.opacity=(1-k)*.85}
+ shade('vg','radial-gradient(ellipse at 50% 50%,transparent 58%,rgba(0,0,0,.55))');
+ css(el('bar',''),{left:0,top:'1906px',height:'14px',width:(1080*t/D.total)+'px',background:'#eab84e'});
+ await Promise.all(jobs)};
+</script></body></html>
