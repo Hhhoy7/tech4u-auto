@@ -8,7 +8,7 @@ from common import run
 import audio
 
 W = ROOT / "output/market2"
-TOTAL = 48.0
+TOTAL = 37.8
 raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(W / "voice.mp3"), "-ac", "1", "-ar", "3000", "-f", "s16le", "-"], capture_output=True, check=True).stdout
 pcm = array.array("h", raw)
 amp = [max((abs(v) for v in pcm[i:i + 100]), default=0) for i in range(0, len(pcm), 100)]
@@ -29,6 +29,13 @@ if stills:
     sys.exit()
 events = [(t, "pop") for t in (0.6, 9.2, 10.75, 12.5, 13.6, 14.0, 14.5, 15.0, 31.8, 32.4, 32.9, 33.7, 45.2)]
 events += [(t, "impact") for t in (8.0, 42.9)] + [(t, "whoosh") for t in (6.9, 17.6, 18.3, 23.5, 28.5, 30.2, 31.6, 34.4, 37.6, 41.8)]
+A = [[0, 0], [1.2, 1.2], [7.5, 7.5], [7.8, 9.0], [14.1, 15.3], [14.3, 17.9], [23.15, 26.85], [23.2, 29.0], [25.2, 31.65], [26.5, 34.3], [26.7, 34.7], [27.8, 37.6], [27.9, 38.6], [35.4, 46.1], [37.8, 48.5]]
+def new(o):
+    for (a, b_), (c, d) in zip(A, A[1:]):
+        if o <= d:
+            return a + (o - b_) * (c - a) / (d - b_)
+    return TOTAL
+events = [(new(t), k) for t, k in events]
 audio.sfx_track(events, TOTAL, W / "sfx.wav")
 audio.ambience(TOTAL, W / "ambience.wav")
 run(["ffmpeg", "-y", "-framerate", "30", "-i", str(W / "frames/%05d.jpg"), "-i", str(W / "voice.mp3"),
