@@ -1,0 +1,87 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:T;src:url(../../fonts/Tajawal-Bold.ttf)}@font-face{font-family:M;src:url(../../fonts/Tajawal-Medium.ttf)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#05060a;color:#fff;font-family:T}
+#s{position:relative;width:1080px;height:1920px;overflow:hidden}
+div,img{box-sizing:border-box}.a{position:absolute}
+.full{left:0;top:0;width:1080px;height:1920px;object-fit:cover}
+.h{left:0;width:1080px;text-align:center;white-space:nowrap;line-height:1.45}
+.h span{display:inline-block}
+.gold{background:linear-gradient(180deg,#fff3c4 25%,#eab84e 55%,#a5721f 82%);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 10px 22px rgba(0,0,0,.85))}
+.white{text-shadow:0 6px 28px rgba(0,0,0,.95)}
+.card{border-radius:44px;background:rgba(12,14,22,.82);border:2px solid rgba(234,184,78,.55);box-shadow:0 30px 70px rgba(0,0,0,.55)}
+</style></head><body><div id="s"></div><script>
+const S=document.getElementById('s'),P='../../output/market2/';let D,pool={},jobs=[],z=0;
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),p=(t,a,d)=>cl((t-a)/d),eo=x=>1-Math.pow(1-x,4),back=x=>{const c=1.9;x-=1;return 1+x*x*((c+1)*x+c)},lerp=(a,b,x)=>a+(b-a)*x;
+function el(id,cls,tag='div'){let e=pool[id];if(!e){e=document.createElement(tag);pool[id]=e}e.className='a '+cls;e.style.cssText='';e.style.zIndex=++z;S.appendChild(e);return e}
+const css=(e,o)=>Object.assign(e.style,o);
+function img(id,src,o={}){const e=el(id,'full','img');if(e.getAttribute('src')!==src){e.setAttribute('src',src);jobs.push(e.decode())}css(e,o);return e}
+
+function shade(id,bg){const e=el(id,'full');css(e,{background:bg});return e}
+const shake=(t,at,d=.45,a=28)=>t>=at&&t<at+d?[Math.sin(t*97)*a*(1-(t-at)/d),Math.cos(t*83)*a*(1-(t-at)/d)]:[0,0];
+function title(id,str,y,size,t,at,cls='gold',rot=0){if(t<at)return;const e=el(id,'h '+cls),k=p(t,at,.32);e.innerHTML='<span></span>';const s=e.firstChild;s.textContent=str;
+ css(e,{top:y+'px',fontSize:size+'px',zIndex:50+z});const w=s.offsetWidth;if(w>980)e.style.fontSize=(size*980/w)+'px';
+ css(e,{opacity:cl(k*2.5),transform:`translateY(${(1-eo(k))*70}px) scale(${lerp(1.3,1,eo(k))+.012*p(t,at+.3,3)}) rotate(${rot}deg)`,filter:k<1?`blur(${(1-k)*10}px)`:''});return e}
+const svg=(id,html)=>{const e=el(id,'full');e.innerHTML=`<svg width="1080" height="1920" viewBox="0 0 1080 1920" style="direction:ltr">${html}</svg>`;return e};
+function stamp(id,str,y,size,t,at,color,rot){if(t<at)return;const k=back(p(t,at,.3)),e=el(id,'h');e.innerHTML=`<span style="border:12px solid ${color};border-radius:30px;padding:0 50px;color:${color};background:rgba(0,0,0,.62);font-size:${size}px">${str}</span>`;css(e,{top:y+'px',transform:`scale(${lerp(2.2,1,cl(k))}) rotate(${rot}deg)`,opacity:p(t,at,.1),zIndex:60+z})}
+
+
+const G='#ffb81c',B='#1fb4f0',V='#a855f7';
+const T=(s,x,y,size,fill='#fff',anchor='middle')=>`<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" font-family="T" text-anchor="${anchor}" style="direction:rtl">${s}</text>`;
+const IM=(n,x,y,w,h,extra='')=>`<image href="${P}${n}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice" ${extra}/>`;
+const tile=(n,x,y,s,rot=0,op=1)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})" opacity="${op}"><clipPath id="c${n}${Math.round(x)}"><rect x="-260" y="-260" width="520" height="520" rx="60"/></clipPath>${IM(n+'.jpg',-260,-260,520,520,`clip-path="url(#c${n}${Math.round(x)})"`)}<rect x="-260" y="-260" width="520" height="520" rx="60" fill="none" stroke="#c99bff" stroke-width="9"/></g>`;
+function bg(t,glow=1){let g='';for(let i=0;i<40;i++){const x=(i*397)%1080,y=((i*641-t*(30+i%5*20))%2000+2000)%2000-40;g+=`<rect x="${x}" y="${y}" width="${5+i%4*3}" height="${5+i%4*3}" rx="3" fill="${i%5?V:B}" opacity="${(.12+(i%3)*.1)*glow}"/>`}
+ svg('bg',`<defs><radialGradient id="rg"><stop offset="0" stop-color="#4c1d95" stop-opacity="${.75*glow}"/><stop offset="1" stop-color="#4c1d95" stop-opacity="0"/></radialGradient></defs><rect width="1080" height="1920" fill="#08040f"/><circle cx="540" cy="${960+Math.sin(t*.7)*80}" r="900" fill="url(#rg)"/>${g}`)}
+function cap(id,str,t,a,b,y=1640,size=64){if(t<a||t>=b)return;const e=title(id,str,y,size,t,a,'white');return e}
+const sq=(x,y,s,c,r=0)=>`<rect x="${-s/2}" y="${-s/2}" width="${s}" height="${s}" rx="${s*.22}" fill="${c}" transform="translate(${x} ${y}) rotate(${r})"/>`;
+function burst(t,at,zoom=1){let g='';const k=eo(p(t,at,1.6));for(let i=0;i<420;i++){const a=i*2.39996,r=(120+(i*73)%900)*k*zoom+((t-at)*14*(i%3));g+=sq(540+Math.cos(a)*r,960+Math.sin(a)*r*1.35,6+(i%6)*4*zoom,[V,B,G,'#ec4899','#fff'][i%5],i*17+t*(40+i%7*9))}return g}
+const pad=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-110 -70Q-180 -70 -200 50Q-215 150 -140 150Q-100 150 -60 80H60Q100 150 140 150Q215 150 200 50Q180 -70 110 -70Z" fill="${V}" stroke="#fff" stroke-width="12"/><path d="M-100 -25V55M-140 15H-60" stroke="#fff" stroke-width="24" stroke-linecap="round"/><circle cx="85" cy="-5" r="22" fill="${G}"/><circle cx="135" cy="40" r="22" fill="#fff"/></g>`;
+const app=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-150" y="-150" width="300" height="300" rx="70" fill="${B}" stroke="#fff" stroke-width="12"/><path d="M-80 -60H80Q100 -60 100 -40V40Q100 60 80 60H-10L-70 105L-55 60H-80Q-100 60 -100 40V-40Q-100 -60 -80 -60Z" fill="#fff"/></g>`;
+const cardI=(x,y,s,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><rect x="-190" y="-120" width="380" height="240" rx="34" fill="${G}" stroke="#fff" stroke-width="12"/><rect x="-190" y="-60" width="380" height="50" fill="#3b2a05"/><rect x="-140" y="35" width="150" height="34" rx="10" fill="#fff"/></g>`;
+const logo=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><circle r="330" fill="#2b145c" stroke="${B}" stroke-width="10"/>${IM('logo.png',-330,-330,660,660)}</g>`;
+function phone(inner,s=1,y=1010,rot=0,t=0){return `<g transform="translate(540 ${y+Math.sin(t*2)*10}) rotate(${rot}) scale(${s})"><rect x="-392" y="-612" width="784" height="1224" rx="80" fill="#05030a" stroke="${V}" stroke-width="12"/><clipPath id="scr"><rect x="-370" y="-590" width="740" height="1180" rx="60"/></clipPath><g clip-path="url(#scr)"><rect x="-370" y="-590" width="740" height="1180" fill="#2a1259"/>${inner}</g></g>`}
+function scene(t){
+ if(t<8){const on=t>=.6;svg('k0',`<rect width="1080" height="1920" fill="#000"/>`);if(!on)return;const g=p(t,.6,6.5);bg(t,g*.6);
+  const s=lerp(46,120,eo(g))*(1+.08*Math.sin(t*5))*back(p(t,.6,.5)),ch=p(t,6.6,1.4);
+  let ring='';for(let i=0;i<3;i++){const q=(t*.6+i/3)%1;ring+=`<circle cx="540" cy="900" r="${s+q*360}" fill="none" stroke="${V}" stroke-width="4" opacity="${(1-q)*.5}"/>`}
+  svg('o',`<defs><radialGradient id="o"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#d8b4fe" stop-opacity=".85"/><stop offset="1" stop-color="#a855f7" stop-opacity="0"/></radialGradient></defs><circle cx="540" cy="900" r="${s*3.2+ch*500}" fill="url(#o)"/>${ring}<g transform="translate(${540+Math.sin(t*70)*ch*14} 900) rotate(${t*40})">${sq(0,0,s,'#fff')}</g>`);
+  cap('c1','بتعرف شو أغرب شي',t,1.25,3.4,1280,86);cap('c2','بالتكنولوجيا؟',t,2.3,3.4,1420,110);
+  cap('c3','أحياناً بتحتاج شي صغير…',t,3.5,5.9,1330,82);cap('c4','وبتكون وراه',t,5.95,8,1280,82);cap('c5','حكاية كبيرة',t,6.7,8,1420,130)}
+ else if(t<17.6){bg(t);const fl=1-p(t,8,.5);let s=burst(t,8);
+  const items=[[9.2,pad,540,760,1.25],[10.75,app,300,1150,1],[12.5,cardI,760,1200,1]];for(const [at,f,x,y,z] of items)if(t>=at)s+=f(x,y+Math.sin(t*3+x)*16,z*back(p(t,at,.45)));
+  [['k0',185,600,13.6],['k1',895,630,14.0],['k4',210,1500,14.5],['k3',880,1520,15.0]].forEach(([n,x,y,at])=>{if(t>=at)s+=tile(n,x,y+Math.sin(t*2+x)*14,.5*back(p(t,at,.45)),Math.sin(t+x)*5)});
+  svg('s',s);if(fl>0)shade('fl2','#fff').style.opacity=fl;
+  cap('d1','من لعبة بدك تكملها…',t,9.2,10.7,180,100);cap('d2','لتطبيق ما بتستغني عنه…',t,10.7,12.45,180,96);cap('d3','لاشتراك أو بطاقة رقمية',t,12.5,17.6,160,96);cap('d4','عم تدور عليها',t,14.2,17.6,300,110)}
+ else if(t<28.6){bg(t);const z=p(t,17,.9);
+  if(t<18.6){svg('z',burst(t,8,1+eo(p(t,17.6,1))*3))}
+  const up=eo(p(t,18.3,.8));
+  if(t>=18.3){const scroll=-eo(p(t,20.8,2.8))*560;let inner=IM('hdr.jpg',-370,-590,740,200);
+   ['k0','k1','k2','k3','k4','k5','k6','k1'].forEach((n,i)=>{const x=i%2?185:-185,y=-200+Math.floor(i/2)*370+scroll;inner+=tile(n,x,y,.66)});
+   inner+=IM('hdr.jpg',-370,-590,740,200);
+   if(t>=23.6)inner=IM('prod.jpg',-370,-590,740,978)+`<rect x="-370" y="388" width="740" height="210" fill="#2a1259"/><rect x="10" y="-72" width="195" height="104" rx="24" fill="none" stroke="${G}" stroke-width="${10+4*Math.sin(t*9)}"/>`;
+   svg('ph',phone(inner,lerp(.3,1,up),1060,lerp(-20,0,up),t))}
+  cap('e1','هون بتكتشف…',t,18.0,19.0,170,96);cap('e2','الخيارات أكبر مما توقعت!',t,19.0,21.2,170,104);cap('e3','أقسام متنوعة',t,21.2,22.45,170,150);cap('e4','خدمات رقمية',t,22.45,23.65,170,150);cap('e5','أسعار واضحة',t,23.65,24.7,170,150);
+  if(t>=24.7){title('e6','ومتابعة لطلباتك',120,104,t,24.7);title('e7','من حسابك',270,120,t,25.9,'white')}}
+ else if(t<37.6){bg(t);let inner='';
+  if(t<30.25){inner=IM('serv.jpg',-370,-590,740,964)+`<rect x="-370" y="374" width="740" height="220" fill="#2a1259"/><rect x="-332" y="178" width="664" height="96" rx="24" fill="none" stroke="${G}" stroke-width="${10+4*Math.sin(t*10)}"/>`}
+  else if(t<31.65){inner=IM('prod.jpg',-370,-590-eo(p(t,30.3,1))*120,740,978)+`<rect x="-370" y="268" width="740" height="330" fill="#2a1259"/>`}
+  else if(t<34.4){const row=(i,n,st,c,at)=>t<at?'':`<g transform="translate(${(1-back(p(t,at,.4)))*700} ${-270+i*235})"><rect x="-335" y="-95" width="670" height="195" rx="36" fill="#3b1d7a"/>${T(n,300,-10,54,'#fff','start')}<rect x="-300" y="5" width="${260}" height="66" rx="33" fill="${c}"/>${T(st,-170,52,42,'#10131a')}</g>`;
+   inner=T('طلباتي',0,-440,84)+row(0,'طلب شحن لعبة','✓ مكتمل','#4ade80',31.8)+row(1,'بطاقة رقمية','✓ مكتمل','#4ade80',32.4)+row(2,'اشتراك',t<33.7?'⏳ قيد التنفيذ':'✓ مكتمل',t<33.7?G:'#4ade80',32.9)+T('رسم توضيحي',0,540,36,'#b9a6e8')}
+  else{const k=back(p(t,34.45,.5));inner=T('المحفظة',0,-440,84)+`<g transform="scale(${k})"><rect x="-260" y="-230" width="520" height="360" rx="60" fill="${V}" stroke="#fff" stroke-width="12"/><rect x="80" y="-120" width="210" height="140" rx="36" fill="${G}"/><circle cx="145" cy="-50" r="24" fill="#3b2a05"/></g>`+T('رصيدك وطلباتك بمكان واحد',0,290,50)+T('رسم توضيحي',0,540,36,'#b9a6e8')}
+  svg('ph',phone(inner,1,1060,Math.sin(t*1.4)*1.5,t));
+  cap('f1','اختار اللي بدك ياه',t,29.05,30.25,170,116);cap('f2','تعرّف على التفاصيل',t,30.25,31.65,170,110);cap('f3','وتابع طلبك',t,31.65,32.8,170,130);cap('f4','من مكان واحد',t,32.8,37.6,170,130)}
+ else{bg(t);const gather=eo(p(t,41.8,1.4));let s='';
+  if(t<43.2){const ns=['k0','k1','k2','k3','k4','k5','k6'];for(let i=0;i<14;i++){const a=i*(Math.PI*2/14)+t*.25,r=(i%2?470:330)*(1-gather);s+=tile(ns[i%7],540+Math.cos(a)*r,1050+Math.sin(a)*r*1.45,.36*back(p(t,37.6+i*.07,.4))*(1-gather*.85),a*9)}}
+  if(t>=42.9){s+=burst(t,42.9,.9)+logo(540,850,back(p(t,42.9,.6))*(1+.02*Math.sin(t*4)))}
+  svg('s',s);
+  cap('g1','مو المهم قديش الخيارات كثيرة…',t,38.6,40.6,200,86);cap('g2','المهم تلاقي',t,40.65,43,150,120);cap('g3','اللي عم تدور عليه',t,41.55,43,320,120);
+  if(t>=43){title('h1','سوريا ماركت',1260,170,t,43);title('h2','اكتشف أكثر مما تتوقع',1490,96,t,44,'white');const u=title('h3','Syrimarket.com',1670,100,t,45.2,'white');if(u)u.firstChild.dir='ltr'}
+  const fl=p(t,42.85,.1)*(1-p(t,42.95,.4));if(fl>0)shade('fl2','#fff').style.opacity=fl}
+}
+const CUTS=[18.3,28.6,31.65,37.6];
+window.init=d=>{D=d};
+window.render=async t=>{S.textContent='';z=0;jobs=[];scene(t);
+ for(const c of CUTS){const k=(t-c)/.22;if(k>=0&&k<1)shade('fl','radial-gradient(circle,rgba(255,255,255,.9),rgba(160,190,255,.35))').style.opacity=(1-k)*.85}
+ shade('vg','radial-gradient(ellipse at 50% 50%,transparent 58%,rgba(0,0,0,.55))');
+ css(el('bar',''),{left:0,top:'1906px',height:'14px',width:(1080*t/D.total)+'px',background:'#eab84e'});
+ await Promise.all(jobs)};
+</script></body></html>
