@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:T;src:url(../../fonts/Tajawal-Bold.ttf)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#061B33;color:#F8FAFC;font-family:T}
+canvas{display:block}.a{position:absolute;left:0;width:1080px;text-align:center;direction:rtl;line-height:1.35;text-shadow:0 6px 26px rgba(0,0,0,.95)}
+#cover{position:absolute;inset:0;background:#061B33;opacity:0}#scrim{position:absolute;left:0;top:760px;width:1080px;height:1160px;background:linear-gradient(rgba(6,27,51,0),rgba(6,27,51,.96) 28%);opacity:0}
+img{position:absolute;display:block}
+</style></head><body><div id="gl"></div><div id="cover"></div><div id="scrim"></div>
+<div class="a" id="title" style="top:200px;font-size:84px"></div><div class="a" id="sub" style="top:1560px;font-size:54px"></div>
+<img id="logo" src="../../output/dukkan/logo.png" style="left:390px;top:870px;width:300px;height:300px"><div class="a" id="tag" style="top:1190px;font-size:104px">سوق كامل بجيبك</div>
+<div class="a" id="btn" style="top:1370px;left:330px;width:420px;height:116px;line-height:120px;border-radius:64px;background:#22D3EE;color:#061B33;font-size:62px;text-shadow:none">اطلب الآن</div>
+<div class="a" id="url" style="top:1530px;font-size:100px;color:#22D3EE;direction:ltr">syrimarket.com</div>
+<script type="module" src="scene.js"></script><script>
+let D;const $=id=>document.getElementById(id),cl=(v)=>Math.max(0,Math.min(1,v)),pr=(t,a,d)=>cl((t-a)/d);
+const TITLES=[[0,1.4,'شو بيساع هالدكّان؟'],[7.0,11.7,'شحن الألعاب'],[12.7,18.0,'شحن برامج الدردشة'],[19.0,25.4,'اشتراكات<br>الذكاء الاصطناعي'],[26.2,29.2,'تعبئة الرصيد'],[29.6,31.7,'بطاقات رقمية']];
+window.render=t=>{window.draw(t);$('sub').style.top=(t>=38.9?'720px':'1560px');
+ const c=t<2.2?pr(t,1.95,.25):t<2.6?1-pr(t,2.2,.4):t<32.2?pr(t,31.95,.25):1-pr(t,32.2,.35);$('cover').style.opacity=c;
+ const ti=TITLES.find(x=>t>=x[0]&&t<x[1]),e=$('title');e.innerHTML=ti?(ti[0]?`<span style="display:inline-block;background:rgba(6,27,51,.9);border:3px solid #22D3EE;border-radius:40px;padding:4px 48px 10px;line-height:1.3">${ti[2]}</span>`:ti[2]):'';if(ti){e.style.opacity=ti[0]?pr(t,ti[0],.25)*(1-pr(t,ti[1]-.2,.2)):1-pr(t,1.2,.2);e.style.color=ti[0]?'#22D3EE':'#F8FAFC';e.style.fontSize=(ti[0]?80:104)+'px'}
+ const s=D.subs.find(x=>t>=x[0]&&t<x[1]);$('sub').innerHTML=s?`<span style="background:rgba(6,27,51,.88);border-radius:22px;padding:6px 28px;-webkit-box-decoration-break:clone">${s[2]}</span>`:'';
+ $('scrim').style.opacity=pr(t,38.9,.5);$('logo').style.opacity=pr(t,39.0,.4);$('logo').style.transform=`scale(${.7+.3*pr(t,39,.4)})`;
+ $('tag').style.opacity=pr(t,39.6,.4);$('btn').style.opacity=pr(t,40.4,.3);$('btn').style.transform=`scale(${1+.03*Math.sin(t*7)})`;$('url').style.opacity=pr(t,38.9,.4)};
+window.setup=async d=>{D=d;while(!window.init)await new Promise(r=>setTimeout(r,20));await window.init();await document.fonts.ready};
+</script></body></html>
