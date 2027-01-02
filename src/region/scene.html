@@ -1,0 +1,95 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:T;src:url(../../fonts/Tajawal-Bold.ttf)}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;font-family:T;color:#fff;background:#07101f}
+#s{position:relative;width:1920px;height:1080px;overflow:hidden}
+.a{position:absolute;box-sizing:border-box;text-align:center;white-space:nowrap}
+</style></head><body><div id="s"></div><script>
+const S=document.getElementById('s');let D,z=0,T=0;
+const cl=v=>Math.max(0,Math.min(1,v)),p=(a,d=.4)=>cl((T-a)/d),eo=x=>1-Math.pow(1-x,3),back=x=>{const c=1.7;x-=1;return 1+x*x*((c+1)*x+c)},lerp=(a,b,x)=>a+(b-a)*x,pop=(a,d=.4)=>T<a?0:back(p(a,d));
+function box(cx,cy,w,h,o={},html=''){const e=document.createElement('div');e.className='a';e.innerHTML=html;Object.assign(e.style,{left:cx-w/2+'px',top:cy-h/2+'px',width:w+'px',height:h+'px',lineHeight:h+'px',zIndex:++z},o);S.appendChild(e);return e}
+const txt=(s,cx,cy,size,o={},w=1800)=>box(cx,cy,w,size*1.45,{fontSize:size+'px',textShadow:'0 6px 24px rgba(0,0,0,.85)',...o},s);
+const R='#ff4d5a',G='#2ee59d',B='#4f8cff',Y='#ffd23f',O='#ffb020',V='#c084fc',C='#22d3ee';
+const CH=[[10.34,12.58,'الفصل الأول','المسطرة',Y],[38.7,40.7,'الفصل التاني','الوعد',C],[81.5,83.9,'الفصل التالت','الزلزال',R],[110.02,112.1,'الفصل الرابع','الثروة',O],[131.68,133.86,'الفصل الخامس','الانهيار',V],[160.86,163.26,'الفصل السادس','النار الكبيرة',R]];
+const LL={jer:[35.2,31.8],gaza:[34.4,31.4],golan:[35.8,33],sinai:[33.8,29.5],suez:[32.5,30.2],cairo:[31.2,30],teh:[51.4,35.7],bagh:[44.4,33.3],kuw:[47.6,29.3],beir:[35.5,33.9],dam:[36.3,33.5],sanaa:[44.2,15.4],trip:[13.2,32.9],horm:[56.4,26.6],bab:[43.4,12.6],riy:[46.7,24.7],acre:[35.1,32.9],kirk:[44.4,35.5],tlv:[34.8,32.1]};
+const P=ll=>[D.ox+(ll[0]-D.w)*D.k,D.oy+(D.n-ll[1])*D.k];
+/* مشهد الخريطة: v=[خط طول، خط عرض، اتساع بالدرجات] */
+let beats=[];const b=(t,o)=>beats.push({t,...o});
+b(0,{v:[44,29,62],big:'منطقة ما بتلحق تطفى فيها حرب…'});
+b(3.0,{v:[42,30,46],fire:1,big:'…لتولع تانية'});
+b(4.0,{v:[42,30,46],fire:1,big:'ليش؟',bs:220,col:Y});
+b(6.68,{v:[42,29,56],fire:1,big:'4 دقايق',sub:'ورح تشوف الخريطة بعين تانية'});
+b(12.58,{v:[38,33,30],year:'1916',hot:{Turkey:'#6a5a3a',Syria:'#4a4466',Iraq:'#4a4466',Jordan:'#4a4466',Palestine:'#4a4466',Lebanon:'#4a4466',Israel:'#4a4466'},chips:[[14.42,'الدولة العثمانية عم تنهار',Y]]});
+b(16.48,{v:[42,34,22],year:'1916',sykes:1,head:'سايكس – بيكو',at:22.8,chips:[[16.48,'اتفاق بالسر',O],[18.62,'خط عالخريطة',O],[24.32,'العرب: كانوا موعودين بدولة',R]]});
+b(26.88,{v:[39,33,24],year:'1916',sykes:1,head:'من هون بلّش الجرح',at:30.5,col:R,chips:[[26.88,'مو كل حدود اليوم من هالورقة',C]]});
+b(32.04,{v:[47,36,26],kurds:1,head:'شعوب تفرّقت',chips:[[34.9,'الأكراد: ملايين',Y],[37.2,'بلا دولة لليوم',R]]});
+b(40.7,{v:[35.6,31.8,11],year:'1917',hot:{Israel:'#3d6b55',Palestine:'#3d6b55'},head:'وعد بلفور',at:41.84,chips:[[42.7,'بريطانيا تؤيّد وطن قومي لليهود',C],[45.9,'وفلسطين فيها أهلها',G]]});
+b(47.58,{v:[35.6,31.8,10],year:'1948',hot:{Israel:B,Palestine:G,Lebanon:'#2b4a6e',Jordan:'#2b4a6e'},flee:50.26,chips:[[48.44,'قامت إسرائيل',B],[50.26,'≈ 700 ألف فلسطيني تهجّروا',R],[53.16,'النكبة',Y]]});
+b(54.78,{v:[34,30.5,14],year:'1956',hot:{Israel:B,Egypt:O},pings:[['suez',56.94,Y]],labels:[['suez','قناة السويس',58]],head:'حروب ورا حروب'});
+b(59.06,{v:[34.6,31.2,10],year:'1967',hot:{Israel:B,Palestine:R},pings:[['gaza',63.02,R],['jer',63.64,R],['golan',64.76,R],['sinai',65.64,R]],labels:[['gaza','غزة',63.02],['jer','القدس',63.64],['golan','الجولان',64.76],['sinai','سينا',65.64]],head:'حرب الأيام الستة',chips:[[62.44,'احتلال الضفة وغزة',R],[63.64,'والقدس الشرقية',R],[64.76,'والجولان وسينا',R]]});
+b(66.26,{v:[40,29,40],year:'1973',hot:{Israel:B,Egypt:O,Syria:O,'Saudi Arabia':Y},oil:68.54,head:'حرب تشرين',chips:[[68.54,'وقف النفط العربي',O],[69.84,'العالم ارتجّ',Y]]});
+b(71.1,{v:[34,30.5,14],year:'1979 – 1993',hot:{Israel:B,Egypt:G,Palestine:'#6b5a20'},chips:[[71.1,'مصر رجّعت سينا بالسلام',G],[73.22,'أوسلو: كلام عن حل',C],[74.94,'الدولة الفلسطينية ما قامت',R]]});
+b(77.32,{v:[40,30,40],quiz:'لو انحلّت القضية من زمان…\nكانت المنطقة هادية؟'});
+b(83.9,{v:[50,31,30],year:'1979',hot:{Iran:R},pings:[['teh',84.7,Y]],head:'الثورة بإيران',at:84.7,chips:[[86.24,'حليف أمريكا وإسرائيل صار خصم',R]]});
+b(89.16,{v:[50,28,38],hot:{Iran:R,'Saudi Arabia':G},labels:[['teh','إيران',91.58],['riy','السعودية وحلفاءها',92.66]],head:'مشروعين كبار بيتنافسوا',vs:92.66});
+b(94.96,{v:[47,32,22],year:'1980 – 1988',hot:{Iran:R,Iraq:O},arcs:[['bagh','teh',95.8,O],['teh','bagh',96.72,R]],head:'حرب العراق وإيران',chips:[[97.2,'8 سنين',Y],[98.34,'مئات آلاف القتلى',R]]});
+b(99.84,{v:[37,33.5,12],year:'1975 – 1990',hot:{Lebanon:R},pings:[['beir',100.5,R]],labels:[['beir','لبنان',100.5]],head:'حرب أهلية بلبنان',chips:[[102.36,'15 سنة',Y]]});
+b(103.5,{v:[47,30,18],year:'1990',hot:{Iraq:O,Kuwait:R,'Saudi Arabia':'#2b4a6e'},arcs:[['bagh','kuw',104.88,R]],labels:[['kuw','الكويت',104.88]],head:'اجتياح الكويت',chips:[[106.7,'رجعت الجيوش الأمريكية… وما طلعت',B]]});
+b(112.1,{v:[49,28,30],oil:112.1,hot:{'Saudi Arabia':'#5a4a1e',Iraq:'#5a4a1e',Iran:'#5a4a1e',Kuwait:Y,Qatar:Y,'United Arab Emirates':Y},head:'النفط والغاز',col:O});
+b(115.1,{v:[50,22,56],pings:[['horm',117.44,Y],['bab',118.16,Y],['suez',119.08,Y]],labels:[['horm','هرمز',117.44],['bab','باب المندب',118.16],['suez','قناة السويس',119.08]],head:'ممرّات العالم محتاجها'});
+b(120.42,{v:[40,34,22],rivers:1,head:'والكنز التاني: المي',col:C,labels:[[[41.5,36.6],'الفرات',124.08],[[44.6,35],'دجلة',123.22],[[36.9,31.6],'الأردن',124.68]],chips:[[126.3,'أنهار عليها خلاف',C]]});
+b(126.82,{v:[48,28,52],bases:127.46,head:'قواعد ومصالح',chips:[[130.46,'ومو حبّاً فينا!',R]]});
+b(133.86,{v:[45,33,20],year:'2003',hot:{Iraq:R,'United States of America':B},arcs:[['tlv','bagh',0,B]],pings:[['bagh',135.82,Y]],labels:[['bagh','بغداد',135.3]],head:'غزو العراق',chips:[[136.68,'بحجّة أسلحة ما لقوها',O],[138.34,'الدولة تفكّكت',R],[139.52,'والميليشيات طلعت',R]]});
+b(142.1,{v:[30,29,52],year:'2011',hot:{Egypt:O,Libya:O,Syria:O,Yemen:O},pings:[['cairo',143.7,Y],['trip',143.9,Y],['dam',144.1,Y],['sanaa',144.3,Y]],head:'الناس بالشوارع',chips:[[145.04,'مطلبهم: الحرية',G]]});
+b(145.64,{v:[39,35,16],year:'2011…',hot:{Syria:R,Turkey:'#6a5a3a',Iran:'#6a2a35'},labels:[[[38,35],'سوريا',145.64]],head:'الثورة صارت حرب',chips:[[148.16,'روسيا وإيران وتركيا وأمريكا',O],[151.66,'مئات الآلاف راحوا',R],[153.2,'وملايين تهجّروا',R]]});
+b(154.44,{v:[32,26,50],hot:{Yemen:R,Libya:R},labels:[[[47,15.5],'اليمن',154.44],[[17,28],'ليبيا',155.88]],head:'وما وقفت هون',chips:[[155.06,'اليمن غرق بحرب',R],[155.88,'وليبيا انقسمت',R]]});
+b(157.12,{v:[39,35,16],year:'كانون الأول 2024',hot:{Syria:G},pings:[['dam',159.42,G]],head:'سقط نظام الأسد',at:159.42,col:G});
+b(163.26,{v:[34.8,31.6,9],year:'7 تشرين الأول 2023',hot:{Israel:B,Palestine:R},pings:[['gaza',167.78,R]],labels:[['gaza','غزة',167.78]],head:'النار الكبيرة',chips:[[166.56,'هجوم حماس على إسرائيل',O],[167.78,'حرب مدمّرة على غزة',R],[169.84,'عشرات آلاف الضحايا',R]]});
+b(171.38,{v:[42,27,40],hot:{Israel:B,Palestine:R,Lebanon:R,Yemen:R,Iraq:R},labels:[[[35.8,34.6],'لبنان',172.2],[[47,15.5],'اليمن',173.2],[[43.5,33],'العراق',173.8]],head:'النار وصلت…'});
+b(174.46,{v:[50,31,44],year:'2026',hot:{Iran:R,Israel:B},arcs:[['tlv','teh',176.5,B],['teh','tlv',177.4,R]],pings:[['teh',178.36,Y],['horm',179.46,Y]],labels:[['teh','طهران',177.76],['horm','هرمز',179.46]],head:'الحرب صارت مباشرة',chips:[[178.36,'انقتل المرشد',R],[179.46,'تسكّر هرمز',O],[180.58,'هدنة… اتفاق… انهيار',Y]]});
+b(182.92,{v:[50,31,44],year:'2027',fire:1,hot:{Iran:R,Israel:B},arcs:[['tlv','teh',183.4,B],['teh','tlv',183.9,R]],big:'رجع القصف!',col:R,bs:150});
+b(193.9,{v:[44,29,62],fire:1,big:'طيّب… مين السبب؟',col:Y});
+b(196.6,{knot:1});
+const WHO=[['الاستعمار','هو اللي رسم المشكلة',Y,197.32],['الاحتلال','وقضية ما انحلّت',R,200.8],['الأنظمة','والاستبداد',V,204.24],['الطائفية','',O,206.92],['النفط','ومطامع الكبار',C,209.0]];
+function map(bt,prev){const k=eo(p(bt.t,1.6)),v=bt.v.map((x,i)=>lerp(prev.v[i],x,k));v[2]*=1-.05*p(bt.t+1.6,14);
+ const [cx,cy]=P(v),w=v[2]*D.k,h=w*9/16,f=w/1920,vx=cx-w*.40,vy=cy-h*.47;const hot=bt.hot||{};
+ let g=D.map.map(m=>`<path d="${m.d}" fill="${hot[m.name]||'#1b2a47'}" stroke="rgba(255,255,255,.3)" stroke-width="${1.5*f}"/>`).join('');
+ const poly=(pts,col,wd,q,dash)=>{if(q<=0)return;const A=pts.map(P);let L=0;const seg=A.slice(1).map((a,i)=>{const d=Math.hypot(a[0]-A[i][0],a[1]-A[i][1]);L+=d;return d});let left=L*q,d='M'+A[0];
+  for(let i=0;i<seg.length&&left>0;i++){const u=Math.min(1,left/seg[i]);d+='L'+[lerp(A[i][0],A[i+1][0],u),lerp(A[i][1],A[i+1][1],u)];left-=seg[i]}g+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="${wd*f}" stroke-linecap="round" stroke-linejoin="round" ${dash?`stroke-dasharray="${20*f} ${14*f}"`:''}/>`};
+ const label=(ll,s,col='#fff',size=40)=>{const [x,y]=P(Array.isArray(ll)?ll:LL[ll]);g+=`<text x="${x}" y="${y-22*f}" font-family="T" font-size="${size*f}" fill="${col}" text-anchor="middle" direction="rtl" stroke="#07070f" stroke-width="${8*f}" paint-order="stroke">${s}</text>`};
+ if(bt.sykes){const q=eo(bt.t<20?p(18.62,2.6):1);poly([[35.1,32.9],[38,34],[41,34.9],[44.4,35.5]],Y,11,q,true);if(T>=20.34)label([39,36.3],'نفوذ فرنسا',B,54);if(T>=20.98)label([40,31.6],'نفوذ بريطانيا',R,54);label('acre','عكا',Y,34);label('kirk','كركوك',Y,34)}
+ if(bt.kurds){const [x,y]=P([43.8,37.2]),a=pop(34.9,.8);g+=`<ellipse cx="${x}" cy="${y}" rx="${5.6*D.k*a}" ry="${2.4*D.k*a}" transform="rotate(18 ${x} ${y})" fill="${Y}" fill-opacity=".35" stroke="${Y}" stroke-width="${4*f}" stroke-dasharray="${14*f} ${10*f}"/>`;if(T>=34.9)label([43.8,37],'مناطق الأكراد (تقريباً)','#fff',38)}
+ if(bt.flee&&T>=bt.flee)[[[35.9,32.4]],[[35.5,33.7]],[[34.35,31.4]],[[36.2,33.2]]].forEach(([to],i)=>poly([[35,32.2],to],'#fff',7,eo(p(bt.flee+i*.25,1.2)),true));
+ if(bt.rivers){poly([[38.2,38.3],[38.4,36.7],[39.6,35.9],[41,34.6],[43,33.6],[44.5,32.4],[46,31.2],[47.4,31]],C,9,eo(p(124.08,1.6)));poly([[40,38.4],[42.3,37.2],[43.2,36.3],[43.8,34.5],[44.4,33.3],[45.8,32.4],[47.4,31],[48.6,30]],C,9,eo(p(123.22,1.6)));poly([[35.6,33.2],[35.55,32.5],[35.5,31.8]],C,9,eo(p(124.68,1)))}
+ (bt.arcs||[]).forEach(([a,c,at,col])=>{if(!at||T<at)return;const A=LL[a],E=LL[c],m=[(A[0]+E[0])/2,(A[1]+E[1])/2+Math.hypot(E[0]-A[0],E[1]-A[1])*.3],q=eo(p(at,1.1));const pts=[];for(let i=0;i<=24;i++){const u=q*i/24;pts.push([0,1].map(j=>(1-u)**2*A[j]+2*u*(1-u)*m[j]+u*u*E[j]))}poly(pts,col,8,1);const [x,y]=P(pts[24]);g+=`<circle cx="${x}" cy="${y}" r="${14*f}" fill="#fff"/>`});
+ (bt.pings||[]).forEach(([a,at,col])=>{if(T<at)return;const [x,y]=P(LL[a]),u=((T-at)*1.1)%1;g+=`<circle cx="${x}" cy="${y}" r="${(16+80*u)*f}" fill="none" stroke="${col}" stroke-width="${7*f}" opacity="${1-u}"/><circle cx="${x}" cy="${y}" r="${13*f*pop(at)}" fill="${col}"/>`});
+ (bt.labels||[]).forEach(([ll,s,at])=>{if(T>=at)label(ll,s)});
+ const icons=(list,at,fn)=>list.forEach((ll,i)=>{const a=pop(at+i*.18);if(a>0){const [x,y]=P(ll);g+=`<g transform="translate(${x} ${y}) scale(${a*f})">${fn}</g>`}});
+ if(bt.oil)icons([[49.5,26],[46.5,24],[47,30.8],[51,31.5],[47.7,29.2],[51.3,25.3],[54,23.8]],bt.oil,'<rect x="-18" y="-26" width="36" height="52" rx="8" fill="#ffb020" stroke="#07070f" stroke-width="4"/><path d="M-18 -9h36M-18 9h36" stroke="#07070f" stroke-width="4"/>');
+ if(bt.bases)icons([[51.3,25.2],[47.5,29.3],[54.5,24.3],[43,11.6],[35.9,35.4],[35.4,36.9],[43,36.2],[47.3,24.1],[38.5,34.3]],bt.bases,'<path d="M0 -26L7 -8 26 -8 11 4 17 23 0 12 -17 23 -11 4 -26 -8 -7 -8Z" fill="#fff" stroke="#07070f" stroke-width="4"/>');
+ box(960,540,1920,1080,{lineHeight:'0'},`<svg width="1920" height="1080" viewBox="${vx} ${vy} ${w} ${h}">${g}</svg>`)}
+function panel(bt){const X=1480;
+ if(bt.year){box(1660,90,440,110,{background:'rgba(7,12,26,.9)',border:'4px solid '+Y,borderRadius:'26px',color:Y,fontSize:bt.year.length>9?'42px':'64px',lineHeight:'106px',transform:`scale(${pop(bt.t,.5)})`},bt.year)}
+ if(bt.head){const at=bt.at||bt.t+.1;if(T>=at)txt(bt.head,X,235,bt.head.length>18?58:74,{color:bt.col||'#fff',transform:`translateX(${lerp(500,0,eo(p(at)))}px)`},860)}
+ (bt.chips||[]).forEach(([at,s,col],i)=>{if(T>=at)box(X,370+i*125,780,100,{background:'rgba(7,12,26,.92)',borderRight:'16px solid '+col,borderRadius:'20px',fontSize:s.length>30?'38px':'46px',lineHeight:'102px',transform:`translateX(${lerp(900,0,eo(p(at,.45)))}px)`},s)});
+ if(bt.vs&&T>=bt.vs){box(1300,520,320,190,{background:R,borderRadius:'36px',fontSize:'70px',lineHeight:'195px',transform:`scale(${pop(91.58)})`},'إيران');txt('⚔',1500,520,100,{transform:`scale(${pop(bt.vs)})`},200);box(1700,520,320,190,{background:G,color:'#04261a',borderRadius:'36px',fontSize:'62px',lineHeight:'195px',transform:`scale(${pop(bt.vs)})`},'السعودية')}}
+window.init=async d=>{D=d;await document.fonts.load('700 40px T')};
+window.render=tv=>{T=tv<D.c1?tv:tv<D.c2-D.d1?tv+D.d1:tv+D.d1+D.d2;S.textContent='';z=0;
+ let i=0;while(i<beats.length-1&&T>=beats[i+1].t)i++;let bt=beats[i];
+ let pi=i-1;while(pi>0&&!beats[pi].v)pi--;const prev=beats[Math.max(0,pi)];
+ if(!bt.knot){map(bt,prev.v?prev:bt);
+  if(bt.fire)for(let n=0;n<40;n++){const x=(n*197)%1920,y=1080-((T*(70+n%7*22)+n*131)%1100);box(x,y,8+n%4*5,8+n%4*5,{background:n%2?O:R,borderRadius:'50%',opacity:.55})}
+  if(bt.big){box(960,540,1920,1080,{background:'radial-gradient(closest-side,rgba(5,8,18,.82),rgba(5,8,18,.25))'});const s=bt.bs||(bt.big.length>18?100:160);txt(bt.big,960,480,s,{color:bt.col||'#fff',transform:`scale(${pop(bt.t,.45)})`});if(bt.sub&&T>=8.08)txt(bt.sub,960,680,60,{color:C,transform:`scale(${pop(8.08)})`})}
+  else if(bt.quiz){box(960,540,1920,1080,{background:'rgba(5,8,18,.8)'});txt('برأيك؟',960,270,130,{color:Y,transform:`scale(${pop(bt.t)})`});bt.quiz.split('\n').forEach((s,k)=>txt(s,960,500+k*130,80,{transform:`scale(${pop(bt.t+.9+k*1.4)})`}))}
+  else{box(1480,540,880,1080,{background:'linear-gradient(90deg,rgba(6,10,22,0),rgba(6,10,22,.93) 22%)'});panel(bt)}}
+ else{box(960,540,1920,1080,{background:'radial-gradient(1200px 900px at 960px 500px,#1c1c4a,#06080f)'});
+  txt('مين السبب؟',960,90,80,{color:Y},900);
+  if(T<214.06){WHO.forEach(([a,s,col,at],k)=>{if(T<at)return;const x=1660-k*350,act=k===WHO.filter(q=>T>=q[3]).length-1&&T<211;box(x,450,320,420,{background:col,color:'#0b0b1a',borderRadius:'40px',transform:`scale(${pop(at)*(act?1.07:.96)})`,boxShadow:act?'0 0 60px '+col:'none'});txt(a,x,410,62,{color:'#0b0b1a',textShadow:'none',transform:`scale(${pop(at)})`},320);if(s)txt(s,x,530,s.length>16?30:36,{color:'#0b0b1a',textShadow:'none',transform:`scale(${pop(at)})`},320)});
+   if(T>=211)txt('والحقيقة؟',960,790,90,{color:C,transform:`scale(${pop(211)})`})}
+  else{let g='';WHO.forEach(([a,s,col],k)=>{const o=k*1.25+T*.25;let d='M';for(let n=0;n<=120;n++){const u=n/120*Math.PI*2,r=170+70*Math.sin(3*u+o);d+=(n?'L':'')+[960+r*Math.cos(u+o)*1.9,470+r*Math.sin(2*u+o)*.9]}g+=`<path d="${d}Z" fill="none" stroke="${col}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${2600*eo(p(214.06+k*.15,1.2))} 4000"/>`});
+   box(960,540,1920,1080,{lineHeight:'0'},`<svg width="1920" height="1080">${g}</svg>`);
+   const lines=T<217.58?['كل وحدة خيط بنفس العقدة',214.1]:T<222.34?['أي خيط بتشدّ أول؟',217.58]:['شارك الفيديو مع حدا بيحب يفهم',222.34];txt(lines[0],960,800,80,{transform:`scale(${pop(lines[1])})`});
+   if(T>=218.82&&T<222.34)txt('اكتبلي رأيك… واحترم رأي غيرك ↓',960,900,48,{color:Y,transform:`scale(${pop(218.82)})`})}}
+ const ch=CH.find(c=>T>=c[0]&&T<c[1]+.15);if(ch){const [a,e,n,name,col]=ch,o=1-p(e-.15,.3);box(960,540,1920,1080,{background:'#06080f',opacity:o});box(960,540,1920*eo(p(a,.5)),10,{background:col,opacity:o,marginTop:'120px'});txt(n,960,380,66,{color:col,opacity:o,transform:`scale(${pop(a)})`});txt(name,960,540,170,{opacity:o,transform:`scale(${pop(a+.25)})`})}
+ const s=D.subs.find(s=>tv>=s[0]&&tv<s[1]);if(s)box(960,1005,1800,80,{fontSize:'42px',lineHeight:'76px'},`<span style="background:rgba(0,0,0,.8);border-radius:18px;padding:8px 28px">${s[2]}</span>`);
+ box(1920-960*tv/D.total,5,1920*tv/D.total,10,{background:Y})};
+</script></body></html>
