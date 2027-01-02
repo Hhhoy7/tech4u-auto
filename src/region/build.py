@@ -56,10 +56,18 @@ def stamp(x):
     return f"{ms // 3600000:02}:{ms // 60000 % 60:02}:{ms // 1000 % 60:02},{ms % 1000:03}"
 (W / "region.srt").write_text("".join(f"{n}\n{stamp(a)} --> {stamp(b)}\n{s}\n\n" for n, (a, b, s) in enumerate(subs, 1)), encoding="utf-8")
 
-W0, S0, E0, N0 = -10, -2, 90, 58
-K = min(1920 / (E0 - W0), 1080 / (N0 - S0))
-MAP, _ = maps.paths(ROOT / "output/cuba/atlas/package/countries-50m.json", (W0, S0, E0, N0), (1920, 1080))
-spec = {"total": TOTAL, "subs": subs, "map": MAP, "k": K, "ox": (1920 - (E0 - W0) * K) / 2, "oy": (1080 - (N0 - S0) * K) / 2, "w": W0, "n": N0,
+import math
+base = json.loads((W / "base.json").read_text())
+def px(lon, lat):
+    y = (1 - math.log(math.tan(math.pi / 4 + math.radians(max(-80, min(80, lat))) / 2)) / math.pi) / 2
+    return (lon + 180) / 360 * base["n"] - base["x0"], y * base["n"] - base["y0"]
+MAP = []
+for name, rs in maps.rings(json.loads((ROOT / "output/cuba/atlas/package/countries-50m.json").read_text())):
+    d = "".join("M" + "L".join("%.1f %.1f" % px(*pt) for pt in r) + "Z" for r in rs
+                if max(x for x, _ in r) > -35 and min(x for x, _ in r) < 110 and max(x for x, _ in r) - min(x for x, _ in r) < 300)
+    if d and name != "Antarctica":
+        MAP.append({"name": name, "d": d})
+spec = {"total": TOTAL, "subs": subs, "map": MAP, "base": base,
         "c1": CUTS[0][0], "d1": CUTS[0][1] - CUTS[0][0], "c2": CUTS[1][0], "d2": CUTS[1][1] - CUTS[1][0]}
 (W / "spec.json").write_text(json.dumps(spec), encoding="utf-8")
 js = """
