@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:I;font-weight:700;src:local('Inter Bold'),url(file:///usr/share/fonts/opentype/inter/Inter-Bold.otf)}
+@font-face{font-family:I;font-weight:900;src:url(file:///usr/share/fonts/opentype/inter/InterDisplay-Bold.otf)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden}
+</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+const X=document.getElementById('c').getContext('2d'),W=1080,H=1920,Y='#ffd53d',G='#22c55e',TOP=110,CH=1415;
+const cl=v=>Math.max(0,Math.min(1,v)),eo=x=>1-Math.pow(1-x,3),lerp=(a,b,x)=>a+(b-a)*x,back=x=>{const c=1.7;x-=1;return Math.max(0,1+x*x*((c+1)*x+c))};
+let ICON,WORDS;const cache=new Map();
+const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error(src));i.src=src});
+/* [من، إلى، تسجيل من، تسجيل إلى، تكبير من، إلى، مركز x، y، إطار إبراز] */
+const CLIPS=[[0,5.3,16.5,17.4,1,1.08,360,470],[5.3,9.95,9.0,11.8,1,1.07,360,640],[9.95,12.6,13.9,14.9,1,1.08,360,340],[12.6,15.45,16.5,17.4,1.09,1,360,340],
+[15.45,18.0,21.8,23.1,1,1.06,360,640],[18.0,20.9,30.8,32.3,1,1.06,360,640],[20.9,23.72,45.1,45.55,1,1.45,0,398,[27,350,325,98]],
+[23.72,28.1,0.4,2.9,1,1.06,360,1000],[28.1,30.05,5.2,6.4,1,1.06,360,1300,[31,1291,658,78]]];
+/* [من، سطر١، سطر٢] */
+const HEAD=[[0,'Ehliyet sınavına','hazır mısın?'],[5.3,'224 seçilmiş soru','4 seviye'],[9.95,'65 resimli soru','İkaz lambaları • İşaretler'],[15.45,'Seç → Gör','Doğrusu anında'],[20.9,'Yanlışlarını','tekrar et'],[23.72,'Sadece telefon','E-posta yok • Şifre yok'],[28.1,'İlk 15 soru','ÜCRETSİZ']];
+const END=30.05;
+function rr(x,y,w,h,r){X.beginPath();X.roundRect(x,y,w,h,r)}
+function text(s,y,size,col,sc=1,weight=900,max=1000){X.save();X.translate(W/2,y);X.font=`${weight} ${size}px I`;const w=X.measureText(s).width;if(w>max)X.scale(max/w,max/w);X.scale(sc,sc);X.textAlign='center';X.textBaseline='middle';X.shadowColor='rgba(0,0,0,.55)';X.shadowBlur=18;X.shadowOffsetY=6;X.fillStyle=col;X.fillText(s,0,0);X.restore()}
+function bg(t){const g=X.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0f1d45');g.addColorStop(.55,'#1c3580');g.addColorStop(1,'#0b1230');X.fillStyle=g;X.fillRect(0,0,W,H);
+ X.strokeStyle='rgba(255,255,255,.07)';X.lineWidth=120;X.beginPath();X.moveTo(-100,1750);X.bezierCurveTo(500,1500,300,700,1200,200);X.stroke();X.strokeStyle='rgba(255,213,61,.35)';X.lineWidth=8;X.setLineDash([50,50]);X.lineDashOffset=-t*140;X.stroke();X.setLineDash([])}
+function phone(t,img,c,k){const[a,e,,,z0,z1,fx,fy,hl]=c,u=cl((t-a)/(e-a)),s=lerp(z0,z1,eo(u)),PW=650,PH=PW*CH/720,px=(W-PW)/2,py=480+(1-eo(cl((t-a)/.3)))*70;
+ X.save();X.shadowColor='rgba(0,0,0,.6)';X.shadowBlur=60;X.shadowOffsetY=30;X.fillStyle='#05070f';rr(px-16,py-16,PW+32,PH+32,72);X.fill();X.restore();
+ const sw=720/s,sh=CH/s,sx=Math.max(0,Math.min(720-sw,fx-sw*(fx/720))),sy=Math.max(TOP,Math.min(TOP+CH-sh,fy-sh*((fy-TOP)/CH)));
+ X.save();rr(px,py,PW,PH,58);X.clip();X.drawImage(img,sx,sy,sw,sh,px,py,PW,PH);
+ if(hl&&t>a+.5){const f=PW/sw,q=back(cl((t-a-.5)/.35));X.lineWidth=10;X.strokeStyle=Y;X.shadowColor=Y;X.shadowBlur=30;const [x,y,w,h]=hl,g=8+(1-q)*60;rr(px+(x-sx)*f-g,py+(y-sy)*f-g,w*f+2*g,h*f+2*g,34);X.stroke()}X.restore()}
+function caption(t){const i=WORDS.findIndex((w,i)=>t>=w[1]&&t<(WORDS[i+1]?WORDS[i+1][1]:w[2]+.5));if(i<0)return;const g=WORDS[i][3],ws=WORDS.filter(w=>w[3]===g);
+ X.save();X.font='900 48px I';X.textBaseline='middle';const sp=X.measureText(' ').width,widths=ws.map(w=>X.measureText(w[0]).width),tot=widths.reduce((a,b)=>a+b,0)+sp*(ws.length-1),f=Math.min(1,960/tot);
+ X.translate(W/2,1695);X.scale(f,f);X.fillStyle='rgba(5,9,25,.88)';rr(-tot/2-34,-48,tot+68,96,26);X.fill();let x=-tot/2;ws.forEach((w,k)=>{X.fillStyle=w===WORDS[i]?Y:'#fff';X.textAlign='left';X.fillText(w[0],x,3);x+=widths[k]+sp});X.restore()}
+function end(t){const u=t-END,pop=(d)=>back(cl((u-d)/.4));
+ const s=330*pop(0);if(s>1){X.save();X.shadowColor='rgba(0,0,0,.6)';X.shadowBlur=50;rr(W/2-s/2,470-s/2,s,s,s*.2);X.fillStyle='#14244f';X.fill();X.clip();X.drawImage(ICON,W/2-s/2,470-s/2,s,s);X.restore()}
+ text('KORAY Ehliyet',750,110,'#fff',pop(.15));
+ if(u>.5){X.fillStyle=G;const q=pop(.5);rr(W/2-430*q,880,860*q,170,46);X.fill();text('İlk 15 soru ücretsiz',965,66,'#fff',q,900,800)}
+ text('Hemen dene!',1150,92,Y,pop(1.9)*(1+.04*Math.sin(u*7)));
+ if(u>3.4){text('Aktivasyon için bize yaz',1310,48,'#cdd8ff',pop(3.4),700);text('info@korayglobal.com',1395,56,'#fff',pop(3.6),700)}}
+window.init=async d=>{WORDS=d.words;ICON=await load('../../output/koray/icon.png');await document.fonts.load('900 60px I','ğşİ');await document.fonts.load('700 60px I','ğşİ')};
+window.render=async t=>{bg(t);
+ if(t<END){const c=CLIPS.find(c=>t>=c[0]&&t<c[1]),[a,e,r0,r1]=c,rt=lerp(r0,r1,cl((t-a)/(e-a-.35))),n=Math.min(1569,Math.floor(rt*30)+1),src='../../output/koray/rec/'+String(n).padStart(5,'0')+'.jpg';
+  if(!cache.has(src)){if(cache.size>40)cache.clear();cache.set(src,await load(src))}phone(t,cache.get(src),c);
+  const h=[...HEAD].reverse().find(h=>t>=h[0]),q=back(cl((t-h[0])/.35));text(h[1],215,100,'#fff',q);text(h[2],345,h[2].length>18?62:96,h[2]==='ÜCRETSİZ'?G:Y,back(cl((t-h[0]-.12)/.35)))}
+ else end(t);
+ caption(t);X.fillStyle=Y;X.fillRect(0,0,W*t/39.8,12)};
+</script></body></html>
