@@ -52,6 +52,21 @@ b(174.46,{v:[50,31,44],year:'2026',hot:{Iran:R,Israel:B},arcs:[['tlv','teh',176.
 b(182.92,{v:[50,31,44],year:'2027',fire:1,hot:{Iran:R,Israel:B},arcs:[['tlv','teh',183.4,B],['teh','tlv',183.9,R]],big:'رجع القصف!',col:R,bs:150});
 b(193.9,{v:[44,29,62],fire:1,big:'طيّب… مين السبب؟',col:Y});
 b(196.6,{knot:1});
+/* المشاهد: [من، إلى، ملف] بتوقيت السكربت */
+const SHOTS=[[0,4,'tanks_alt.png'],[16.9,20.3,'hands.png'],[35.2,38.7,'kurds.png'],[42.2,46.6,'letter.png'],[50.3,54.7,'refugees.png'],[56.9,59.06,'suez.png'],[59.4,62.4,'tanks.png'],[68.4,71.1,'01_oil_1973.jpg'],[71.1,73.9,'02_handshake.jpg'],[84.9,88.9,'03_tehran_1979.jpg'],[96.4,99.84,'04_iran_iraq_war.jpg'],[100.9,103.5,'05_beirut_war.jpg'],[104.6,106.6,'06_kuwait_1991.jpg'],[106.7,110.02,'whitehouse.jpg'],[112.5,115.1,'07_oil_fields.jpg'],[124.9,126.82,'09_rivers.jpg'],[136.6,139.6,'10_baghdad_2003.jpg'],[142.9,145.64,'11_protests_2011.jpg'],[151.4,154.44,'12_syria_ruins.jpg'],[157.4,160.86,'13_damascus_2024.jpg'],[168,171.38,'14_gaza.jpg'],[175.2,177.3,'jets.jpg'],[179.4,181.2,'08_hormuz.jpg'],[182.92,185.6,'15_missiles_2026.jpg']];
+const IMG={},FD=.3;
+function shot(k,bt){const [a,e,f]=SHOTS[k],im=IMG[f],al=Math.min(a<.1?1:p(a,FD),1-p(e-FD,FD));if(al<=0)return;const u=cl((T-a)/(e-a)),zm=1.04+.1*(k%2?1-u:u),dx=(k%3-1)*28*(u-.5);
+ X.setTransform(1,0,0,1,0,0);X.globalAlpha=al;X.imageSmoothingQuality='high';
+ const cover=(s,ox)=>{const r=Math.max(1920/im.width,1080/im.height)*s,w=im.width*r,h=im.height*r;X.drawImage(im,(1920-w)/2+ox,(1080-h)/2,w,h)};
+ if(im.height>im.width){X.filter='blur(34px) brightness(.42)';cover(1.15,0);X.filter='saturate(1.15) contrast(1.06)';const h=880*zm,w=h*im.width/im.height,x=430-w/2,y=540-h/2;X.shadowColor='rgba(0,0,0,.8)';X.shadowBlur=60;X.drawImage(im,x,y,w,h);X.shadowColor='transparent';X.filter='none';X.lineWidth=5;X.strokeStyle='#fff4dc';X.strokeRect(x,y,w,h)}
+ else{X.filter=f==='refugees.png'?'contrast(1.08) sepia(.18)':'saturate(1.22) contrast(1.1) sepia(.1)';cover(zm,dx)}
+ X.filter='none';X.globalAlpha=1}
+function over(bt,cx=960){shade('linear-gradient(180deg,rgba(4,10,24,.35) 0%,rgba(4,10,24,0) 24%,rgba(4,10,24,0) 58%,rgba(4,10,24,.82) 100%)');
+ box(190,62,290,58,{background:'rgba(8,12,22,.72)',border:'2px solid rgba(255,244,220,.5)',borderRadius:'12px',fontFamily:'T',fontSize:'30px',lineHeight:'52px'},'مشهد تعبيري');
+ if(bt.big){const m=bt.big.length>18;(m?txt:gold)(bt.big,960,760,m?96:150,{transform:`scale(${pop(bt.t,.45)})`});return}
+ if(bt.year){const n=bt.year.length;gold(bt.year,1500,122,n>11?60:n>4?88:140,{opacity:p(bt.t,.3)},820)}
+ if(bt.head&&T>=(bt.at||bt.t+.1))txt(bt.head,cx,788,bt.head.length>18?72:92,{transform:`scale(${pop(bt.at||bt.t+.1)})`},1100);
+ const c=(bt.chips||[]).filter(c=>T>=c[0]).pop();if(c)box(cx,912,Math.min(1200,c[1].length*30+200),78,{background:'linear-gradient(180deg,#fff8e6,#f3dfb4)',color:'#2a1505',borderRadius:'12px',fontFamily:'T',fontSize:'40px',lineHeight:'74px',boxShadow:`0 14px 30px rgba(0,0,0,.55),inset -16px 0 0 ${c[2]}`,transform:`scale(${pop(c[0],.35)})`},c[1])}
 const WHO=[['الاستعمار','هو اللي رسم المشكلة',Y,197.32],['الاحتلال','وقضية ما انحلّت',R,200.8],['الأنظمة','والاستبداد',V,204.24],['الطائفية','',O,206.92],['النفط','ومطامع الكبار',C,209.0]];
 const px=(lon,lat)=>[(lon+180)/360*D.base.n-D.base.x0,(1-Math.log(Math.tan(Math.PI/4+lat*Math.PI/360))/Math.PI)/2*D.base.n-D.base.y0];
 const P=ll=>px(ll[0],ll[1]);
@@ -93,15 +108,16 @@ function panel(bt){const XR=1465;
  (bt.chips||[]).forEach(([at,s,col],i)=>{if(T>=at)box(XR+40,455+i*132,760,104,{background:'linear-gradient(180deg,#fff8e6,#f3dfb4)',color:'#2a1505',borderRadius:'14px',fontFamily:'T',boxShadow:`0 18px 40px rgba(0,0,0,.55),inset -20px 0 0 ${col},inset 0 0 0 2px rgba(120,80,20,.35)`,fontSize:s.length>30?'38px':'46px',lineHeight:'100px',paddingRight:'20px',transform:`translateX(${lerp(900,0,eo(p(at,.5)))}px) rotate(${lerp(3,(i%2?-.6:.6),eo(p(at,.5)))}deg)`},s)});
  if(bt.vs&&T>=bt.vs){const card=(x,col,s,at)=>box(x,560,330,200,{background:`linear-gradient(160deg,${col},#1c0d02 140%)`,border:'4px solid #fff4dc',borderRadius:'24px',boxShadow:'0 24px 50px rgba(0,0,0,.6)',fontSize:'66px',lineHeight:'192px',transform:`scale(${pop(at)})`},s);card(1250,R,'إيران',91.58);gold('×',1470,556,130,{transform:`scale(${pop(bt.vs)})`},120);card(1690,G,'السعودية',bt.vs)}}
 window.init=async d=>{D=d;const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('image '+src));i.src=src});
- [BASE,LEV]=await Promise.all([load('../../output/region/base.jpg'),load('../../output/region/levant.webp')]);PATHS={};D.map.forEach(m=>PATHS[m.name]=new Path2D(m.d));
+ [BASE,LEV]=await Promise.all([load('../../output/region/base.jpg'),load('../../output/region/levant.webp')]);await Promise.all(SHOTS.map(async s=>IMG[s[2]]=await load('../../output/region/img/'+s[2])));PATHS={};D.map.forEach(m=>PATHS[m.name]=new Path2D(m.d));
  await Promise.all(['700 40px K','500 40px K','700 40px A','700 40px T'].map(x=>document.fonts.load(x,'اب123')));
  const g=document.createElement('canvas');g.width=g.height=384;const q=g.getContext('2d'),im=q.createImageData(384,384);let s=7;for(let i=0;i<im.data.length;i+=4){s=(s*16807)%2147483647;const n=s%255;im.data[i]=im.data[i+1]=im.data[i+2]=n;im.data[i+3]=18}q.putImageData(im,0,0);GRAIN=g.toDataURL()};
 window.render=tv=>{T=tv<D.c1?tv:tv<D.c2-D.d1?tv+D.d1:tv+D.d1+D.d2;S.textContent='';z=0;
  let i=0;while(i<beats.length-1&&T>=beats[i+1].t)i++;let bt=beats[i];
  let pi=i-1;while(pi>0&&!beats[pi].v)pi--;const prev=beats[Math.max(0,pi)];
  const ch=CH.find(c=>T>=c[0]&&T<c[1]+.15);
- if(!bt.knot){map(bt,prev.v?prev:bt);
-  if(!ch){if(bt.big){shade('radial-gradient(closest-side,rgba(4,10,24,.86),rgba(4,10,24,.3))');const s=bt.bs||(bt.big.length>18?108:170);
+ if(!bt.knot){const k=SHOTS.findIndex(s=>T>=s[0]&&T<s[1]),full=k>=0&&T>SHOTS[k][0]+FD&&T<SHOTS[k][1]-FD,on=k>=0&&(SHOTS[k][0]<.1||T>SHOTS[k][0]+FD/2)&&T<SHOTS[k][1]-FD/2;
+  if(!full)map(bt,prev.v?prev:bt);if(k>=0)shot(k,bt);
+  if(!ch){if(on)over(bt,IMG[SHOTS[k][2]].height>IMG[SHOTS[k][2]].width?1290:960);else if(bt.big){shade('radial-gradient(closest-side,rgba(4,10,24,.86),rgba(4,10,24,.3))');const s=bt.bs||(bt.big.length>18?108:170);
      (bt.big.length>18?txt:gold)(bt.big,960,475,s,{transform:`scale(${pop(bt.t,.45)})`});ornament(960,475+s*.9,700*eo(p(bt.t+.3,.6)),Y);if(bt.sub&&T>=8.08)txt(bt.sub,960,730,62,{color:'#8be9f5',transform:`scale(${pop(8.08)})`})}
    else if(bt.quiz){shade('rgba(4,10,24,.78)');gold('برأيك؟',960,290,170,{transform:`scale(${pop(bt.t)})`});ornament(960,430,760,Y);bt.quiz.split('\n').forEach((s,k)=>txt(s,960,570+k*150,88,{fontFamily:'A',transform:`scale(${pop(bt.t+.9+k*1.4)})`}))}
    else{shade('linear-gradient(270deg,rgba(4,10,24,.86) 0%,rgba(4,10,24,.62) 32%,rgba(4,10,24,0) 52%)');panel(bt)}}}
